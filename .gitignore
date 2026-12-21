@@ -1,0 +1,7 @@
+# Database (orders, settings, AI key): never commit
+data/
+
+# Local / test files
+ai_diag.php
+.DS_Store
+*.log
