@@ -105,9 +105,9 @@ function imageUrl($id, $dir) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>メニュー編集 - SmartOrder</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
-        .panel { padding: 20px; margin-bottom: 25px; background: linear-gradient(180deg, #fdf8f3, #f5ebdc); border: 3px solid #f5bd41; border-radius: 12px; }
+        .panel { padding: 20px; margin-bottom: 25px; background: #fdf8f3; border: 3px solid #f5bd41; border-radius: 12px; }
         .panel h2 { margin: 0 0 15px; font-size: 1.3rem; }
         .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         .row input[type=text], .row input[type=number], .row select {
@@ -126,7 +126,7 @@ function imageUrl($id, $dir) {
 </head>
 <body>
 <div class="container">
-    <div style="background: linear-gradient(135deg, #502314, #d62300); color: #f5bd41; padding: 30px; border-radius: 16px; margin-bottom: 25px; text-align: center;">
+    <div style="background: #502314; color: #f5bd41; padding: 30px; border-radius: 16px; margin-bottom: 25px; text-align: center;">
         <h1 style="color: #f5bd41; margin: 0; text-align: center;">🍔 メニュー編集</h1>
         <p style="margin: 10px 0 0; color: white; font-weight: 600;">商品の追加・価格の変更・写真の登録ができます</p>
     </div>

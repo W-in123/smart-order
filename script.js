@@ -157,10 +157,22 @@ function cartLines() {
 }
 function getCartTotal() { return cartLines().reduce((t, l) => t + l.subtotal, 0); }
 
+let lastCartCount = null;
 function updateCartBadge() {
     const badge = document.getElementById('cartBadge');
+    const bar = document.getElementById('cartBar');
+    const total = document.getElementById('cartBarTotal');
     const count = getCart().reduce((c, i) => c + i.amount, 0);
     if (badge) { badge.textContent = count; badge.style.display = count > 0 ? 'flex' : 'none'; }
+    if (total) total.textContent = yen(getCartTotal());
+    if (bar) {
+        bar.classList.toggle('is-empty', count === 0);
+        // 商品が増えたら、カートを軽く弾ませて気づいてもらう
+        if (lastCartCount !== null && count > lastCartCount) {
+            bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump');
+        }
+    }
+    lastCartCount = count;
 }
 
 function displayCart() {

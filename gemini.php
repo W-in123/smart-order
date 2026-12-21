@@ -104,10 +104,11 @@ function gemini_model(PDO $pdo, $refresh = false) {
     return $best;
 }
 
-/** JSONで答えてもらう */
+/** JSONで答えてもらう（混雑・エラーのときは予備のモデルで自動的にやり直す） */
 function gemini_json(PDO $pdo, $systemText, array $contents, array $schema, $temperature = 0.4) {
     $key = gemini_key($pdo);
     if ($key === '') throw new GeminiException('not_configured', 'APIキーが未設定です');
+    @set_time_limit(60);
 
     $payload = [
         'systemInstruction' => ['parts' => [['text' => $systemText]]],
@@ -120,28 +121,36 @@ function gemini_json(PDO $pdo, $systemText, array $contents, array $schema, $tem
         ],
     ];
 
-    $model = gemini_model($pdo);
-    try {
-        $data = gemini_http(gemini_base($pdo) . '/models/' . rawurlencode($model) . ':generateContent', $key, $payload);
-    } catch (GeminiException $e) {
-        if ($e->kind !== 'not_found' || trim(setting_get($pdo, 'ai_model', '')) !== '') throw $e;
-        // 自動選択したモデルが廃止された → 選び直して1回だけ再試行
-        $model = gemini_model($pdo, true);
-        $data = gemini_http(gemini_base($pdo) . '/models/' . rawurlencode($model) . ':generateContent', $key, $payload);
-    }
+    // 使うモデル → 予備のモデル（無料枠はモデルごとに回数制限が別なので、混雑時に有効）
+    $fallbacks = array_map('trim', explode(',', setting_get($pdo, 'ai_fallback_models', 'gemini-3.1-flash-lite,gemini-flash-lite-latest')));
+    $models = array_values(array_unique(array_filter(array_merge([gemini_model($pdo)], $fallbacks))));
 
-    $text = '';
-    foreach ($data['candidates'][0]['content']['parts'] ?? [] as $part) {
-        if (!empty($part['thought'])) continue;
-        $text .= $part['text'] ?? '';
+    $started = microtime(true);
+    $lastError = null;
+    foreach ($models as $i => $model) {
+        if ($i > 0 && microtime(true) - $started > 20) break; // 待たせすぎないように
+        try {
+            $data = gemini_http(gemini_base($pdo) . '/models/' . rawurlencode($model) . ':generateContent', $key, $payload, $i === 0 ? 15 : 12);
+
+            $text = '';
+            foreach ($data['candidates'][0]['content']['parts'] ?? [] as $part) {
+                if (!empty($part['thought'])) continue;
+                $text .= $part['text'] ?? '';
+            }
+            $json = json_decode(trim($text), true);
+            if (!is_array($json) && preg_match('/\{.*\}/s', $text, $m)) $json = json_decode($m[0], true);
+            if (!is_array($json)) {
+                $reason = $data['candidates'][0]['finishReason'] ?? ($data['promptFeedback']['blockReason'] ?? 'unknown');
+                throw new GeminiException('bad_response', 'AIの返答を読み取れませんでした (' . $reason . ')');
+            }
+            return $json;
+        } catch (GeminiException $e) {
+            $lastError = $e;
+            if (in_array($e->kind, ['bad_key', 'not_configured'], true)) throw $e; // キーの問題はやり直しても無駄
+            if ($e->kind === 'not_found' && $i === 0) setting_set($pdo, 'ai_model_auto_at', '0'); // 自動選択をやり直す
+        }
     }
-    $json = json_decode(trim($text), true);
-    if (!is_array($json) && preg_match('/\{.*\}/s', $text, $m)) $json = json_decode($m[0], true);
-    if (!is_array($json)) {
-        $reason = $data['candidates'][0]['finishReason'] ?? ($data['promptFeedback']['blockReason'] ?? 'unknown');
-        throw new GeminiException('bad_response', 'AIの返答を読み取れませんでした (' . $reason . ')');
-    }
-    return $json;
+    throw $lastError ?: new GeminiException('network', 'AIに接続できませんでした');
 }
 
 /** アシスタントとメニュー翻訳で使う、販売中のメニュー一覧 */

@@ -48,7 +48,7 @@ foreach ($categories as $cat) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>おすすめ商品管理</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
         .featured-indicator {
             display: inline-block;
@@ -59,7 +59,7 @@ foreach ($categories as $cat) {
             text-transform: uppercase;
         }
         .featured-yes {
-            background: linear-gradient(135deg, #d62300, #f5bd41);
+            background: #d62300;
             color: white;
         }
         .featured-no {
@@ -77,7 +77,7 @@ foreach ($categories as $cat) {
             transition: all 0.3s;
         }
         .btn-feature {
-            background: linear-gradient(135deg, #d62300, #f5bd41);
+            background: #d62300;
             color: white;
         }
         .btn-unfeature {
@@ -94,8 +94,8 @@ foreach ($categories as $cat) {
 <body>
 
 <div class="container">
-    <div style="background: linear-gradient(135deg, #502314, #d62300); color: #f5bd41; padding: 30px; border-radius: 16px; margin-bottom: 30px; text-align: center;">
-        <h1 style="color: #f5bd41; margin: 0; text-align: center; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">⭐ おすすめ商品管理</h1>
+    <div style="background: #502314; color: #f5bd41; padding: 30px; border-radius: 16px; margin-bottom: 30px; text-align: center;">
+        <h1 style="color: #f5bd41; margin: 0; text-align: center; ">⭐ おすすめ商品管理</h1>
         <p style="margin: 10px 0 0 0; color: white; font-weight: 600;">商品をおすすめに設定すると、メニューのトップに表示されます</p>
     </div>
 

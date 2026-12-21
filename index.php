@@ -127,10 +127,6 @@ function card($item) {
                 </select>
             </label>
             <a href="management.php" class="admin-link" data-i18n="admin">管理画面</a>
-            <button onclick="openCartModal()" class="cart-button">
-                🛒 <span data-i18n="cart">カート</span>
-                <span id="cartBadge" class="cart-badge">0</span>
-            </button>
         </div>
     </div>
 
@@ -183,8 +179,20 @@ function card($item) {
     <div style="height: 120px;"></div>
 </div>
 
-<div class="footer-bar">
-    <span data-i18n="total_label">現在の合計金額</span>: ¥<?php echo number_format($currentTotal); ?>
+<!-- 画面下に固定：注文済みの合計 ＋ カート -->
+<div class="bottom-bar">
+    <div class="bottom-bar-inner">
+        <div class="bb-ordered">
+            <span class="bb-label" data-i18n="total_label">現在の合計金額</span>
+            <span class="bb-amount">¥<?php echo number_format($currentTotal); ?></span>
+        </div>
+        <button type="button" id="cartBar" class="bb-cart is-empty" onclick="openCartModal()">
+            <span class="bb-cart-icon">🛒<span id="cartBadge" class="cart-badge">0</span></span>
+            <span class="bb-cart-text" data-i18n="cart">カート</span>
+            <span id="cartBarTotal" class="bb-cart-total">¥0</span>
+            <span class="bb-cart-arrow">›</span>
+        </button>
+    </div>
 </div>
 
 <!-- 右下のボタン（店員呼び出し・AI） -->

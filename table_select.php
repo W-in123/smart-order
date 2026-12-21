@@ -7,10 +7,10 @@ require_once 'pdo.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>テーブル選択 - SmartOrder</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
         .welcome-header {
-            background: linear-gradient(135deg, #502314, #d62300);
+            background: #502314;
             color: #f5bd41;
             padding: 50px 30px;
             border-radius: 20px;
@@ -23,7 +23,6 @@ require_once 'pdo.php';
             color: #f5bd41;
             font-size: 3.5em;
             margin: 0;
-            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
             letter-spacing: -0.02em;
         }
         
@@ -50,7 +49,7 @@ require_once 'pdo.php';
             font-size: 2.5em;
             font-weight: 900;
             border-radius: 20px;
-            background: linear-gradient(135deg, #f5bd41, #f5d171);
+            background: #f5bd41;
             color: #502314;
             text-decoration: none;
             display: flex;
@@ -58,7 +57,7 @@ require_once 'pdo.php';
             align-items: center;
             gap: 12px;
             transition: all 0.3s;
-            box-shadow: 0 6px 20px rgba(245, 189, 65, 0.4);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
             border: 3px solid #502314;
             position: relative;
             overflow: hidden;
@@ -71,7 +70,7 @@ require_once 'pdo.php';
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            background: transparent;
             transition: left 0.5s;
         }
         
@@ -81,8 +80,8 @@ require_once 'pdo.php';
         
         .table-btn:hover {
             transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 12px 32px rgba(245, 189, 65, 0.5);
-            background: linear-gradient(135deg, #502314, #d62300);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+            background: #502314;
             color: #f5bd41;
         }
         
@@ -99,8 +98,7 @@ require_once 'pdo.php';
         
         .table-number {
             font-size: 1.2em;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-        }
+            }
         
         .admin-link {
             text-align: center;

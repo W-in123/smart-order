@@ -46,13 +46,13 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>管理画面 - 注文一覧</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
 </head>
 <body>
 
 <div class="container">
-    <div style="background: linear-gradient(135deg, #502314, #d62300); color: #f5bd41; padding: 30px; border-radius: 16px; margin-bottom: 30px; text-align: center; box-shadow: 0 4px 16px rgba(80, 35, 20, 0.3);">
-        <h1 style="color: #f5bd41; margin: 0; text-align: center; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">注文管理一覧</h1>
+    <div style="background: #502314; color: #f5bd41; padding: 30px; border-radius: 16px; margin-bottom: 30px; text-align: center; box-shadow: 0 4px 16px rgba(80, 35, 20, 0.3);">
+        <h1 style="color: #f5bd41; margin: 0; text-align: center; ">注文管理一覧</h1>
     </div>
 
     <!-- ライブ通知（店員呼び出し・新しい注文・混雑状況） -->
@@ -70,14 +70,14 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
 
     <!-- Management Options -->
-    <div style="margin-bottom: 25px; padding: 20px; background: linear-gradient(180deg, #fdf8f3, #f5ebdc); border: 3px solid #f5bd41; border-radius: 12px;">
+    <div style="margin-bottom: 25px; padding: 20px; background: #fdf8f3; border: 3px solid #f5bd41; border-radius: 12px;">
         <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
             <strong style="color: #502314; font-size: 1.1em; text-transform: uppercase; letter-spacing: 0.05em;">⚙️ 管理メニュー:</strong>
             <a href="logout.php" style="color: #502314; font-weight: 900;">ログアウト</a>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
-            <a href="menu_management.php" class="btn" style="background: linear-gradient(135deg, #d62300, #f5bd41);">🍔 メニュー編集</a>
-            <a href="featured_management.php" class="btn" style="background: linear-gradient(135deg, #d62300, #f5bd41);">⭐ おすすめ商品管理</a>
+            <a href="menu_management.php" class="btn" style="background: #d62300;">🍔 メニュー編集</a>
+            <a href="featured_management.php" class="btn" style="background: #d62300;">⭐ おすすめ商品管理</a>
             <a href="qr_generator.php" class="btn" style="background: #502314; color: #f5bd41;">📱 QRコード生成</a>
             <a href="ai_settings.php" class="btn" style="background: #502314; color: #f5bd41;">🤖 AI設定</a>
         </div>
@@ -144,7 +144,7 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <tr>
                 <td><?php echo $dateStr; ?></td>
                 <td style="text-align: center;">
-                    <span style="display:inline-block; min-width: 70px; padding: 8px 14px; border-radius: 25px; background: linear-gradient(135deg, #f5bd41, #f5d171); color:#502314; font-size:1.2em; font-weight:900; text-transform: uppercase; box-shadow: 0 2px 8px rgba(245, 189, 65, 0.3);">
+                    <span style="display:inline-block; min-width: 70px; padding: 8px 14px; border-radius: 25px; background: #f5bd41; color:#502314; font-size:1.2em; font-weight:900; text-transform: uppercase; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
                         Table <?php echo htmlspecialchars($order['tableNo']); ?>
                     </span>
                 </td>
@@ -186,12 +186,12 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
     .new-order-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 12px; border-radius: 10px; background: #fff4d6; border: 2px solid #f5bd41; font-weight: 900; }
     .new-order-bar .btn-small-live { margin-left: auto; }
     .live-empty { margin: 0; color: #999; font-weight: 600; }
-    .call-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; background: linear-gradient(135deg, #ffe8e5, #fff4d6); border: 2px solid #d62300; animation: callPulse 1.4s ease-in-out infinite; }
+    .call-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; background: #ffe8e5; border: 2px solid #d62300; animation: callPulse 1.4s ease-in-out infinite; }
     .call-item .call-table { font-size: 1.4rem; font-weight: 900; color: #d62300; min-width: 110px; }
     .call-item .call-body { flex: 1; font-weight: 900; }
     .call-item .call-msg { font-weight: 600; font-size: 0.9rem; color: #502314; margin-top: 4px; }
     .call-item .call-time { font-size: 0.8rem; color: #8a4a24; font-weight: 600; }
-    @keyframes callPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(214,35,0,0.35); } 50% { box-shadow: 0 0 0 8px rgba(214,35,0,0); } }
+    @keyframes callPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.08); } 50% { box-shadow: 0 0 0 8px rgba(214,35,0,0); } }
 </style>
 <script>
 (function () {

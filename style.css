@@ -13,7 +13,7 @@ body {
   font-family: "Flame", "Arial Rounded MT Bold", "Helvetica Rounded", "Hiragino Sans", Arial, sans-serif;
   margin: 0;
   padding: 0;
-  background: linear-gradient(180deg, #fdf8f3 0%, #f5ebdc 100%);
+  background: #fdf8f3;
   color: var(--bk-brown);
 }
 
@@ -133,7 +133,7 @@ h2 {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--bk-red), var(--bk-yellow));
+  background: var(--bk-red);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -156,7 +156,7 @@ h2 {
   height: 200px;
   object-fit: cover;
   display: block;
-  background: linear-gradient(135deg, var(--bk-cream), var(--bk-light-cream));
+  background: var(--bk-cream);
 }
 
 .item-info {
@@ -187,7 +187,7 @@ h2 {
   bottom: 0;
   left: 0;
   width: 100%;
-  background: linear-gradient(90deg, var(--bk-brown), var(--bk-red));
+  background: var(--bk-brown);
   color: var(--bk-yellow);
   padding: 18px 0;
   text-align: center;
@@ -218,7 +218,7 @@ table td {
 }
 
 table th {
-  background: linear-gradient(135deg, var(--bk-brown), var(--bk-red));
+  background: var(--bk-brown);
   color: var(--bk-yellow);
   text-align: center;
   font-weight: 900;
@@ -250,7 +250,7 @@ table tr:last-of-type td {
   text-transform: uppercase;
   letter-spacing: 0.03em;
   transition: all 0.3s;
-  box-shadow: 0 4px 12px rgba(214, 35, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .btn:hover {
@@ -283,7 +283,7 @@ table tr:last-of-type td {
 }
 
 .modal-content {
-  background: linear-gradient(180deg, var(--bk-white), var(--bk-light-cream));
+  background: var(--bk-white);
   color: var(--bk-brown);
   padding: 30px;
   border-radius: 20px;
@@ -347,14 +347,14 @@ table tr:last-of-type td {
 }
 
 .btn-order {
-  background: linear-gradient(135deg, var(--bk-red), #a01d00);
+  background: var(--bk-red);
   color: var(--bk-white);
-  box-shadow: 0 4px 12px rgba(214, 35, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .btn-order:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(214, 35, 0, 0.4);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 /* Quantity Selector */
@@ -421,7 +421,7 @@ table tr:last-of-type td {
 
 /* Time Message */
 .time-message {
-  background: linear-gradient(135deg, var(--bk-yellow), #f5d171);
+  background: var(--bk-yellow);
   border: 3px solid var(--bk-brown);
   color: var(--bk-brown);
   padding: 20px;
@@ -432,7 +432,7 @@ table tr:last-of-type td {
   font-size: 1.1rem;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px rgba(245, 189, 65, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 /* Toast Notification */
@@ -447,7 +447,7 @@ table tr:last-of-type td {
   font-size: 1rem;
   font-weight: 900;
   color: var(--bk-white);
-  background: linear-gradient(135deg, var(--bk-brown), var(--bk-red));
+  background: var(--bk-brown);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   opacity: 0;
   pointer-events: none;
@@ -465,15 +465,15 @@ table tr:last-of-type td {
 }
 
 .toast--success {
-  background: linear-gradient(135deg, #2d7a3e, #1e5a2a);
+  background: #2d7a3e;
 }
 
 .toast--error {
-  background: linear-gradient(135deg, var(--bk-red), #a01d00);
+  background: var(--bk-red);
 }
 
 .toast--info {
-  background: linear-gradient(135deg, var(--bk-brown), var(--bk-red));
+  background: var(--bk-brown);
 }
 
 /* Cart Button */
@@ -486,7 +486,7 @@ table tr:last-of-type td {
 
 .cart-button:hover {
   transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(245, 189, 65, 0.4);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 /* Responsive */
@@ -530,7 +530,7 @@ table tr:last-of-type td {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: linear-gradient(135deg, var(--bk-red), var(--bk-yellow));
+  background: var(--bk-red);
   color: var(--bk-white);
   padding: 6px 12px;
   border-radius: 20px;
@@ -551,7 +551,7 @@ table tr:last-of-type td {
 .top-bar {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
   margin-bottom: 20px; padding: 20px 24px; color: #fff; border-radius: 16px;
-  background: linear-gradient(135deg, var(--bk-brown), var(--bk-red));
+  background: var(--bk-brown);
   box-shadow: 0 4px 16px rgba(80, 35, 20, 0.3);
 }
 .top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -567,7 +567,7 @@ table tr:last-of-type td {
 .cart-button {
   position: relative; background: var(--bk-yellow); color: var(--bk-brown); border: none; padding: 12px 22px;
   border-radius: 999px; cursor: pointer; font-size: 1em; font-weight: 900; display: flex; align-items: center; gap: 8px;
-  box-shadow: 0 4px 12px rgba(245, 189, 65, 0.4); font-family: inherit;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); font-family: inherit;
 }
 .cart-badge {
   background: var(--bk-brown); color: var(--bk-yellow); border-radius: 999px; min-width: 26px; height: 26px;
@@ -601,7 +601,7 @@ table tr:last-of-type td {
 }
 .fab:hover { transform: translateY(-2px); }
 .fab-call { background: var(--bk-white); color: var(--bk-red); border: 3px solid var(--bk-red); }
-.fab-ai { background: linear-gradient(135deg, var(--bk-brown), var(--bk-red)); color: var(--bk-yellow); border: 3px solid var(--bk-yellow); }
+.fab-ai { background: var(--bk-brown); color: var(--bk-yellow); border: 3px solid var(--bk-yellow); }
 body.chat-open .fab-stack { display: none; }
 
 /* 店員呼び出し */
@@ -619,7 +619,7 @@ body.chat-open .fab-stack { display: none; }
   background: var(--bk-white); border: 3px solid var(--bk-yellow); border-radius: 20px; overflow: hidden;
   box-shadow: 0 12px 40px rgba(0,0,0,0.35); animation: modalSlideIn 0.25s ease;
 }
-.chat-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-weight: 900; color: var(--bk-yellow); background: linear-gradient(135deg, var(--bk-brown), var(--bk-red)); }
+.chat-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-weight: 900; color: var(--bk-yellow); background: var(--bk-brown); }
 .chat-close { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
 .chat-log { flex: 1; overflow-y: auto; padding: 14px; background: var(--bk-light-cream); display: flex; flex-direction: column; gap: 10px; }
 .chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; line-height: 1.55; font-size: 0.95rem; word-wrap: break-word; }
@@ -637,11 +637,114 @@ body.chat-open .fab-stack { display: none; }
 .chat-confirm-title { font-weight: 900; margin-bottom: 8px; }
 .chat-confirm-line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 0.92rem; }
 .chat-confirm-line.total { border-top: 2px dashed var(--bk-yellow); margin-top: 6px; padding-top: 8px; font-weight: 900; color: var(--bk-red); }
-.chat-confirm-btn { width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 999px; font-weight: 900; font-size: 1rem; cursor: pointer; color: #fff; background: linear-gradient(135deg, #2d7a3e, #1e5a2a); font-family: inherit; }
+.chat-confirm-btn { width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 999px; font-weight: 900; font-size: 1rem; cursor: pointer; color: #fff; background: #2d7a3e; font-family: inherit; }
 .chat-confirm-btn:disabled { opacity: 0.6; }
 
 @media (max-width: 768px) {
   .top-bar { padding: 16px; }
   .fab { padding: 12px 16px; font-size: 0.9rem; }
   .chat-panel { right: 0; left: 0; bottom: 0; width: 100%; max-width: 100%; height: 88vh; max-height: 88vh; border-radius: 20px 20px 0 0; border-bottom: none; }
+}
+
+
+/* =========================================================
+   v3: すっきりしたフラットなデザイン ＋ 画面下に固定したカート
+   ========================================================= */
+:root {
+  --ink: #2b1a12;          /* 文字・見出し */
+  --muted: #7a6558;        /* 補足の文字 */
+  --line: #ece3da;         /* 区切り線 */
+  --surface: #ffffff;
+  --page: #f7f3ee;
+  --brand: #3b2216;        /* ヘッダーなどの濃い茶色 */
+  --accent: #d62300;       /* ボタン・価格の赤 */
+  --accent-dark: #b01d00;
+  --gold: #f5bd41;
+}
+body { background: var(--page); color: var(--ink); }
+.container { box-shadow: none; }
+h1 { font-size: 2rem; letter-spacing: 0; }
+
+.top-bar { background: var(--brand); box-shadow: none; border-radius: 14px; }
+
+.time-message {
+  background: #fff8e8; border: 1px solid #f1dfb3; border-left: 5px solid var(--gold);
+  box-shadow: none; text-transform: none; font-weight: 700; font-size: 1rem; text-align: left; padding: 14px 18px;
+}
+.busy-banner { border-width: 1px; border-left-width: 5px; }
+
+.category-nav { border-bottom: 1px solid var(--line); }
+.category-nav a { background: #f3ede6; border: 1px solid transparent; font-size: 0.95rem; padding: 10px 20px; }
+.category-nav a:hover, .category-nav a.active { background: var(--brand); color: #fff; box-shadow: none; transform: none; }
+
+.category-title { border-left-width: 5px; font-size: 1.6rem; }
+
+.item-card { border: 1px solid var(--line); box-shadow: none; }
+.item-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.item-card::before { display: none; }
+.featured-badge { background: var(--accent); box-shadow: none; }
+
+.btn { box-shadow: none; }
+.btn:hover { background: var(--accent-dark); box-shadow: none; transform: none; }
+.btn-order { background: var(--accent); box-shadow: none; }
+.btn-order:hover { background: var(--accent-dark); box-shadow: none; }
+.btn-cancel { background: #f3ede6; }
+
+table { box-shadow: none; border: 1px solid var(--line); }
+table th { background: var(--brand); color: #fff; }
+.sort-link { color: var(--gold); }
+
+.modal-overlay { background-color: rgba(30, 18, 12, 0.6); }
+.modal-content { background: var(--surface); border: none; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+
+.toast { background: var(--brand); border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.25); text-transform: none; }
+.toast--success { background: #2d7a3e; }
+.toast--error { background: var(--accent); }
+.toast--info { background: var(--brand); }
+
+.fab { box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+.fab-ai { background: var(--brand); color: #fff; border: 2px solid var(--brand); }
+.fab-call { border-width: 2px; }
+.chat-panel { border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+.chat-head { background: var(--brand); color: #fff; }
+.chat-confirm-btn { background: #2d7a3e; }
+
+/* 画面下に固定したバー（注文済み合計 ＋ カート） */
+.footer-bar { display: none; }
+.bottom-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+  background: var(--surface); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.bottom-bar-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 16px; } /* 画面の中央に寄せる */
+.bb-ordered { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.bb-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+.bb-amount { font-size: 1.3rem; font-weight: 900; color: var(--ink); }
+.bb-cart {
+  margin-left: auto; flex: 0 1 420px; display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-radius: 14px; border: none; cursor: pointer; font-family: inherit;
+  background: var(--accent); color: #fff; font-size: 1.05rem; font-weight: 900;
+  transition: background 0.2s, transform 0.2s;
+}
+.bb-cart:hover { background: var(--accent-dark); }
+.bb-cart.is-empty { background: #f3ede6; color: var(--muted); }
+.bb-cart-icon { position: relative; font-size: 1.3rem; line-height: 1; }
+.bb-cart .cart-badge {
+  position: absolute; top: -9px; right: -12px; min-width: 20px; height: 20px; font-size: 0.72rem;
+  background: var(--gold); color: var(--ink); border: 2px solid #fff;
+}
+.bb-cart-total { margin-left: auto; font-size: 1.15rem; }
+.bb-cart-arrow { font-size: 1.5rem; line-height: 1; opacity: 0.8; }
+.bb-cart.bump { animation: cartBump 0.45s ease; }
+@keyframes cartBump { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+.fab-stack { bottom: 96px; }
+.chat-panel { bottom: 96px; max-height: calc(100vh - 130px); }
+
+@media (max-width: 768px) {
+  .bb-cart { flex: 1 1 auto; padding: 13px 16px; }
+  .bb-amount { font-size: 1.1rem; }
+  .fab-stack { bottom: 92px; right: 12px; }
+  .chat-panel { bottom: 0; max-height: 88vh; z-index: 960; }
 }
