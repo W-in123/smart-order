@@ -1,3 +1,5 @@
+**English** | [日本語](README.ja.md)
+
 # 🍔 SmartOrder: AI-Powered Table Ordering System
 
 A mobile table-ordering system for restaurants. Customers scan a QR code at their table, then browse the menu, chat with an AI assistant in their own language, check allergens and call staff, all from their phone. Staff see orders and calls appear live on an admin dashboard.
@@ -125,15 +127,6 @@ ui_strings.php         Japanese UI text (the source for AI translation)
 
 ---
 
-## 🇯🇵 日本語の概要
+## 🇯🇵 日本語
 
-テーブルのQRコードを読み取って、スマホから注文できるレストラン向けのセルフオーダーシステムです。
-
-- **AIアシスタント**：どの言語でも会話で注文できます（カートに追加 → 確認カード → お客様がタップして注文確定）
-- **メニュー自動翻訳**：スマホの言語、またはお客様が話した言語に合わせて切り替わります
-- **アレルギー対応**：原材料・アレルゲンをデータベースに登録し、AIはその情報だけを使って回答。重いアレルギーの場合はスタッフを呼び出します
-- **店員呼び出し**：店員・お水・お会計を管理画面にリアルタイム通知（通知音あり）
-- **混雑時のご案内**：注文が多いときは、待ち時間の目安をていねいにお知らせします
-- **管理画面**：注文管理、メニュー・写真・アレルゲンの編集、QRコード生成、AI設定
-
-PHP 8 + SQLite + JavaScript + Google Gemini API（無料枠）で、無料ホスティング上で動作します。
+日本語のREADMEはこちら → **[README.ja.md](README.ja.md)**
