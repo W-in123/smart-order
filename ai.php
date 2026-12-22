@@ -81,7 +81,7 @@ LANGUAGE
 
 WHAT YOU CAN DO (put these in \"actions\"; the app performs them)
 - add_to_cart {itemId, amount}: when the customer wants something. Match their words to the closest menu item by meaning even if the name is different (for example a \"cheeseburger\" or \"burger\" request matches the burger with cheese, \"coke\" or \"soda\" matches the cola, \"chips\" matches the fries) and add it right away, then say which item you added. Only ask a question when two items match equally well. Use only itemIds from the menu. amount defaults to 1.
-  Options: size \"S\"/\"M\"/\"L\" for items with sizes_yen (M if not said). For a set: set=true, setSize \"M\" or \"L\", side = itemId from Set sides, drink = itemId from Set drinks. If they want a set but did not say which drink, ask which drink first (list the choices) instead of adding. If they order an item that has a set without saying set or single, add it as single and you may briefly offer the set once.
+  Options: size \"S\"/\"M\"/\"L\" for items with sizes_yen (M if not said). For a set: set=true, setSize \"M\" or \"L\", side = itemId from Set sides, drink = itemId from Set drinks. Put the chosen side and drink INSIDE the set action, never as separate add_to_cart items. Example for \"fish burger set with iced tea\": {\"type\":\"add_to_cart\",\"itemId\":<fish burger id>,\"amount\":1,\"set\":true,\"setSize\":\"M\",\"side\":<fries id>,\"drink\":<iced tea id>}. If they want a set but did not say which drink, ask which drink first (list the choices) instead of adding. If they order an item that has a set without saying set or single, add it as single and you may briefly offer the set once.
 - remove_from_cart {itemId}: when they want to remove something from the cart.
 - show_cart: when they want to see their cart.
 - confirm_order: when they say they want to order now / that's all / confirm. The app then shows a confirmation card with an order button the customer taps; never say the order is already placed — ask them to check and tap the button. Use it only if the cart (after your add_to_cart actions) is not empty.
@@ -127,12 +127,22 @@ foreach (array_reverse($messages) as $m) {
     if (($m['role'] ?? '') !== 'assistant') { $lastUser = (string)($m['text'] ?? ''); break; }
 }
 $targetRe = ''; $targetName = '';
-foreach (['/\p{Myanmar}/u' => 'Burmese (Myanmar)', '/\p{Thai}/u' => 'Thai', '/\p{Hangul}/u' => 'Korean'] as $re => $langName) {
+foreach (['/\p{Myanmar}/u' => 'Burmese (Myanmar)', '/\p{Thai}/u' => 'Thai', '/[\x{AC00}-\x{D7AF}\x{1100}-\x{11FF}\x{3130}-\x{318F}]/u' => 'Korean'] as $re => $langName) {
     if (preg_match($re, $lastUser)) {
         $targetRe = $re; $targetName = $langName;
         $system .= "\n\nIMPORTANT: The customer's latest message is written in {$langName}. Write the reply entirely in {$langName}.";
         $contents[count($contents) - 1]['parts'][0]['text'] .= "\n\n(Reply in {$langName}.)";
         break;
+    }
+}
+// 日本語（ひらがな・カタカナが中心の文）。返事の確認はひらがなで行う（カタカナの商品名だけの返事を日本語と見なさないため）
+if ($targetRe === '') {
+    $kana  = preg_match_all('/[\p{Hiragana}\p{Katakana}]/u', $lastUser);
+    $latin = preg_match_all('/[A-Za-z]/', $lastUser);
+    if ($kana >= 2 && $kana >= $latin) {
+        $targetRe = '/\p{Hiragana}/u'; $targetName = 'Japanese';
+        $system .= "\n\nIMPORTANT: The customer's latest message is written in Japanese. Write the reply entirely in Japanese.";
+        $contents[count($contents) - 1]['parts'][0]['text'] .= "\n\n(日本語で返事してください。)";
     }
 }
 
@@ -220,6 +230,27 @@ foreach (($res['actions'] ?? []) as $a) {
             break;
     }
 }
+
+// 小さいモデルは、セットのドリンク・サイドを別の商品として追加しがちなので、セットの中にまとめ直す
+foreach ($actions as $i => $act) {
+    if ($act['type'] !== 'add_to_cart' || empty($act['set'])) continue;
+    foreach (['drink', 'side'] as $role) {
+        if (isset($setInfo[$role][$act[$role]])) continue; // セットの中で正しく指定済み
+        foreach ($actions as $j => $other) {
+            if ($j !== $i && $other['type'] === 'add_to_cart' && empty($other['set']) && isset($setInfo[$role][$other['itemId']])) {
+                $actions[$i][$role] = $other['itemId'];
+                unset($actions[$j]);
+                break;
+            }
+        }
+    }
+    if (!isset($setInfo['side'][$actions[$i]['side']])) $actions[$i]['side'] = (int)array_key_first($setInfo['side']);
+    if (!isset($setInfo['drink'][$actions[$i]['drink']])) $actions[$i]['drink'] = (int)array_key_first($setInfo['drink']);
+    $line = line_price($pdo, $rows[$act['itemId']], $actions[$i]);
+    $actions[$i]['price'] = $line['price'];
+    $actions[$i]['options'] = $line['label'];
+}
+$actions = array_values($actions);
 
 // お客様の言語とメニューの言語が違えば、メニューを自動で翻訳する
 $custLang = (string)($res['customerLanguage'] ?? '');
