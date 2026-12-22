@@ -822,3 +822,25 @@ body.theme-newyear .category-title { border-left-color: #c9a227; }
   .promo-banner { padding: 12px 14px; }
   .promo-icon { font-size: 1.6rem; }
 }
+
+/* ===== v4: サイズ・セット ===== */
+.tax-note { margin: -6px 0 14px; font-size: 0.8rem; color: var(--muted, #7a6558); font-weight: 700; text-align: center; }
+.opt-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 999px; background: #fdf3df; color: var(--brand, #502314); font-size: 0.75rem; font-weight: 800; }
+.item-options { text-align: left; margin: 10px 0 4px; }
+.opt-group { margin-bottom: 12px; }
+.opt-label { font-weight: 900; color: var(--brand, #502314); margin-bottom: 6px; font-size: 0.95rem; }
+.opt-label small { font-weight: 700; color: var(--muted, #7a6558); font-size: 0.78rem; margin-left: 4px; }
+.opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-btn { flex: 1 1 0; min-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px;
+  border: 2px solid var(--line, #e8dccb); border-radius: 12px; background: #fff; color: var(--brand, #502314); font-family: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.opt-btn .opt-title { font-weight: 900; font-size: 1rem; }
+.opt-btn .opt-price { font-size: 0.82rem; font-weight: 700; color: var(--muted, #7a6558); }
+.opt-btn.active { border-color: var(--accent, #d62300); background: #fff4f0; }
+.opt-btn.active .opt-price { color: var(--accent, #d62300); }
+.opt-chip { padding: 8px 14px; border: 2px solid var(--line, #e8dccb); border-radius: 999px; background: #fff; color: var(--brand, #502314); font-family: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+.opt-chip.active { border-color: var(--accent, #d62300); background: var(--accent, #d62300); color: #fff; }
+.modal-total { margin: 10px 0 4px; font-weight: 900; color: var(--brand, #502314); font-size: 1.05rem; }
+.modal-total b { color: var(--accent, #d62300); font-size: 1.4rem; margin-left: 6px; }
+.cart-opt { font-size: 0.8rem; color: var(--muted, #7a6558); font-weight: 700; margin-bottom: 3px; }
+.chat-confirm-line small { color: var(--muted, #7a6558); font-weight: 700; }
+#orderModal .modal-content { max-height: 90vh; overflow-y: auto; }

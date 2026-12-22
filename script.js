@@ -133,40 +133,97 @@ async function setLanguage(lang, opts = {}) {
     }
 }
 
+// ---------------- サイズ・セット ----------------
+const SETS = APP.sets || { side: [], drink: [], largeExtra: 100, enabled: false };
+
+function hasSizes(id) { const m = APP.menu[id]; return !!(m && (m.priceS > 0 || m.priceL > 0)); }
+function canSet(id) { const m = APP.menu[id]; return !!(m && m.setPrice > 0 && SETS.enabled); }
+
+/** 選んだオプションを、その商品で選べる形にそろえる */
+function normOptions(id, o) {
+    o = o || {};
+    const m = APP.menu[id] || {};
+    const out = { size: '', set: 0, setSize: 'M', side: 0, drink: 0 };
+    if (hasSizes(id)) {
+        const s = String(o.size || 'M').toUpperCase();
+        out.size = (s === 'S' && m.priceS > 0) ? 'S' : (s === 'L' && m.priceL > 0) ? 'L' : 'M';
+    }
+    if (o.set && canSet(id)) {
+        out.set = 1;
+        out.setSize = String(o.setSize || 'M').toUpperCase() === 'L' ? 'L' : 'M';
+        out.side = SETS.side.includes(Number(o.side)) ? Number(o.side) : SETS.side[0];
+        out.drink = SETS.drink.includes(Number(o.drink)) ? Number(o.drink) : SETS.drink[0];
+    }
+    return out;
+}
+function optKey(id, o) { return [id, o.size, o.set, o.setSize, o.side, o.drink].join('|'); }
+
+/** 1個あたりの価格（表示用。実際の価格はサーバーが決めます） */
+function unitPrice(id, o) {
+    const m = APP.menu[id];
+    if (!m) return 0;
+    let p = o.size === 'S' ? m.priceS : o.size === 'L' ? m.priceL : m.price;
+    if (o.set) p += m.setPrice + (o.setSize === 'L' ? SETS.largeExtra : 0);
+    return p;
+}
+/** 「Lセット（フライドポテト・コーラ）」のような説明（表示言語で） */
+function optLabel(id, o) {
+    const parts = [];
+    if (o.size) parts.push(T('size_label', { s: o.size }));
+    if (o.set) parts.push(T(o.setSize === 'L' ? 'set_large' : 'set_label') + '（' + itemName(o.side) + '・' + itemName(o.drink) + '）');
+    return parts.join(' ');
+}
+
 // ---------------- カート ----------------
 function getCart() { return load('local', CART_KEY, []); }
 function saveCart(cart) { store('local', CART_KEY, cart); }
 
-function addToCart(itemId, amount) {
+function addToCart(itemId, amount, opts) {
     itemId = Number(itemId);
     if (!APP.menu[itemId]) return;
+    const o = normOptions(itemId, opts);
+    const key = optKey(itemId, o);
     const cart = getCart();
-    const existing = cart.find(i => i.itemId === itemId);
+    const existing = cart.find(i => optKey(i.itemId, normOptions(i.itemId, i)) === key);
     if (existing) existing.amount = Math.min(99, existing.amount + amount);
-    else cart.push({ itemId: itemId, amount: amount });
+    else cart.push(Object.assign({ itemId: itemId, amount: amount }, o));
     saveCart(cart);
     updateCartBadge();
 }
 
-function removeFromCart(itemId) {
+/** カートの idx 行目を削除 */
+function removeFromCart(idx) {
+    const cart = getCart();
+    cart.splice(Number(idx), 1);
+    saveCart(cart);
+    updateCartBadge();
+    if (document.getElementById('cartModal').style.display === 'flex') displayCart();
+}
+/** その商品の行をすべて削除（AIアシスタント用） */
+function removeItemFromCart(itemId) {
     saveCart(getCart().filter(i => i.itemId !== Number(itemId)));
     updateCartBadge();
     if (document.getElementById('cartModal').style.display === 'flex') displayCart();
 }
 
-function updateCartQuantity(itemId, newAmount) {
-    if (newAmount < 1) { removeFromCart(itemId); return; }
+function updateCartQuantity(idx, newAmount) {
+    if (newAmount < 1) { removeFromCart(idx); return; }
     const cart = getCart();
-    const item = cart.find(i => i.itemId === Number(itemId));
+    const item = cart[Number(idx)];
     if (item) { item.amount = Math.min(99, newAmount); saveCart(cart); updateCartBadge(); displayCart(); }
 }
 
 function clearCart() { try { localStorage.removeItem(CART_KEY); } catch (e) {} updateCartBadge(); }
 
 function cartLines() {
-    return getCart().filter(i => APP.menu[i.itemId]).map(i => ({
-        itemId: i.itemId, amount: i.amount, price: APP.menu[i.itemId].price, subtotal: APP.menu[i.itemId].price * i.amount,
-    }));
+    const lines = [];
+    getCart().forEach((i, idx) => {
+        if (!APP.menu[i.itemId]) return;
+        const o = normOptions(i.itemId, i);
+        const price = unitPrice(i.itemId, o);
+        lines.push({ idx: idx, itemId: i.itemId, amount: i.amount, opts: o, label: optLabel(i.itemId, o), price: price, subtotal: price * i.amount });
+    });
+    return lines;
 }
 function getCartTotal() { return cartLines().reduce((t, l) => t + l.subtotal, 0); }
 
@@ -199,17 +256,18 @@ function displayCart() {
     box.innerHTML = lines.map(l => `
         <div class="cart-item">
             <div style="flex: 1; min-width: 120px; text-align: left;">
-                <div style="font-weight: bold; margin-bottom: 5px;">${escapeHtml(itemName(l.itemId))}</div>
+                <div style="font-weight: bold; margin-bottom: 3px;">${escapeHtml(itemName(l.itemId))}</div>
+                ${l.label ? `<div class="cart-opt">${escapeHtml(l.label)}</div>` : ''}
                 <div style="color: #d62300; font-size: 0.9em;">${yen(l.price)} × ${l.amount}</div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 5px;">
-                    <button class="btn-qty" onclick="updateCartQuantity(${l.itemId}, ${l.amount - 1})" style="width: 30px; height: 30px; font-size: 0.9em;">-</button>
+                    <button class="btn-qty" onclick="updateCartQuantity(${l.idx}, ${l.amount - 1})" style="width: 30px; height: 30px; font-size: 0.9em;">-</button>
                     <span style="min-width: 30px; text-align: center;">${l.amount}</span>
-                    <button class="btn-qty" onclick="updateCartQuantity(${l.itemId}, ${l.amount + 1})" style="width: 30px; height: 30px; font-size: 0.9em;">+</button>
+                    <button class="btn-qty" onclick="updateCartQuantity(${l.idx}, ${l.amount + 1})" style="width: 30px; height: 30px; font-size: 0.9em;">+</button>
                 </div>
                 <div style="font-weight: bold; min-width: 70px; text-align: right;">${yen(l.subtotal)}</div>
-                <button onclick="removeFromCart(${l.itemId})" class="cart-del">${escapeHtml(T('delete'))}</button>
+                <button onclick="removeFromCart(${l.idx})" class="cart-del">${escapeHtml(T('delete'))}</button>
             </div>
         </div>`).join('');
     document.getElementById('cartTotal').textContent = yen(getCartTotal());
@@ -218,7 +276,9 @@ function displayCart() {
 function openCartModal() { displayCart(); document.getElementById('cartModal').style.display = 'flex'; }
 function closeCartModal() { document.getElementById('cartModal').style.display = 'none'; }
 
-// ---------------- 商品のモーダル（原材料・アレルゲン表示） ----------------
+// ---------------- 商品のモーダル（サイズ・セット・原材料・アレルゲン） ----------------
+let selectedOpts = {};
+
 function fillItemModal(itemId) {
     document.getElementById('modalItemName').textContent = itemName(itemId);
     document.getElementById('modalItemJa').textContent = TR ? APP.menu[itemId].name : '';
@@ -230,22 +290,69 @@ function fillItemModal(itemId) {
         (allergens.length ? allergens.map(a => `<span class="allergen-chip">${escapeHtml(a)}</span>`).join('') : escapeHtml(T('no_allergens'))) + '</div>';
     html += `<div class="detail-note">⚠️ ${escapeHtml(T('allergy_note'))}</div>`;
     document.getElementById('modalItemInfo').innerHTML = html;
+    renderOptions(itemId);
+}
+
+/** サイズ・セットの選択ボタン */
+function renderOptions(itemId) {
+    const box = document.getElementById('modalOptions');
+    const m = APP.menu[itemId];
+    const o = normOptions(itemId, selectedOpts);
+    selectedOpts = o;
+    let html = '';
+    const btn = (group, value, active, title, price) =>
+        `<button type="button" class="opt-btn${active ? ' active' : ''}" data-group="${group}" data-value="${value}">` +
+        `<span class="opt-title">${escapeHtml(title)}</span><span class="opt-price">${escapeHtml(price)}</span></button>`;
+
+    if (hasSizes(itemId)) {
+        html += `<div class="opt-group"><div class="opt-label">${escapeHtml(T('size'))}</div><div class="opt-row">` +
+            (m.priceS > 0 ? btn('size', 'S', o.size === 'S', 'S', yen(m.priceS)) : '') +
+            btn('size', 'M', o.size === 'M', 'M', yen(m.price)) +
+            (m.priceL > 0 ? btn('size', 'L', o.size === 'L', 'L', yen(m.priceL)) : '') + '</div></div>';
+    }
+    if (canSet(itemId)) {
+        const mode = o.set ? (o.setSize === 'L' ? 'L' : 'M') : 'single';
+        html += `<div class="opt-group"><div class="opt-label">${escapeHtml(T('set_label'))} <small>${escapeHtml(T('set_desc'))}</small></div><div class="opt-row">` +
+            btn('set', 'single', mode === 'single', T('single'), yen(m.price)) +
+            btn('set', 'M', mode === 'M', T('set_label'), yen(m.price + m.setPrice)) +
+            btn('set', 'L', mode === 'L', T('set_large'), yen(m.price + m.setPrice + SETS.largeExtra)) + '</div></div>';
+        if (o.set) {
+            const chip = (group, id) => `<button type="button" class="opt-chip${(group === 'side' ? o.side : o.drink) === id ? ' active' : ''}" data-group="${group}" data-value="${id}">${escapeHtml(itemName(id))}</button>`;
+            html += `<div class="opt-group"><div class="opt-label">🍟 ${escapeHtml(T('set_side'))}</div><div class="opt-row">${SETS.side.map(id => chip('side', id)).join('')}</div></div>`;
+            html += `<div class="opt-group"><div class="opt-label">🥤 ${escapeHtml(T('set_drink'))}</div><div class="opt-row">${SETS.drink.map(id => chip('drink', id)).join('')}</div></div>`;
+        }
+    }
+    box.innerHTML = html;
+    box.style.display = html ? '' : 'none';
+    box.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => {
+        const g = b.dataset.group, v = b.dataset.value;
+        if (g === 'size') selectedOpts.size = v;
+        if (g === 'set') { selectedOpts.set = v === 'single' ? 0 : 1; selectedOpts.setSize = v === 'L' ? 'L' : 'M'; }
+        if (g === 'side') selectedOpts.side = Number(v);
+        if (g === 'drink') selectedOpts.drink = Number(v);
+        renderOptions(itemId);
+    }));
+    updateQuantityDisplay();
 }
 
 function confirmOrder(itemId) {
     selectedItemId = itemId;
     selectedAmount = 1;
-    updateQuantityDisplay();
+    selectedOpts = {};
     fillItemModal(itemId);
     document.getElementById('orderModal').style.display = 'flex';
 }
 function changeQuantity(delta) { selectedAmount = Math.max(1, Math.min(99, selectedAmount + delta)); updateQuantityDisplay(); }
-function updateQuantityDisplay() { document.getElementById('qty-display').textContent = selectedAmount; }
+function updateQuantityDisplay() {
+    document.getElementById('qty-display').textContent = selectedAmount;
+    const total = document.getElementById('modalTotal');
+    if (total && selectedItemId) total.textContent = yen(unitPrice(selectedItemId, normOptions(selectedItemId, selectedOpts)) * selectedAmount);
+}
 function closeModal() { document.getElementById('orderModal').style.display = 'none'; selectedItemId = null; }
 
 function addToCartFromModal() {
     if (!selectedItemId) return;
-    addToCart(selectedItemId, selectedAmount);
+    addToCart(selectedItemId, selectedAmount, selectedOpts);
     showToast(T('added'), 'success');
     closeModal();
 }
@@ -267,6 +374,9 @@ async function checkoutCart() {
         fd.append('itemId', item.itemId);
         fd.append('tableNo', TABLE);
         fd.append('amount', item.amount);
+        const o = normOptions(item.itemId, item);
+        fd.append('size', o.size);
+        if (o.set) { fd.append('set', '1'); fd.append('setSize', o.setSize); fd.append('side', o.side); fd.append('drink', o.drink); }
         try {
             const res = await fetch('logic.php', { method: 'POST', body: fd });
             const data = await res.json();
@@ -360,7 +470,7 @@ function showConfirmCard() {
     const card = document.createElement('div');
     card.className = 'chat-confirm';
     card.innerHTML = `<div class="chat-confirm-title">🧾 ${escapeHtml(T('ai_confirm_title'))}</div>` +
-        lines.map(l => `<div class="chat-confirm-line"><span>${escapeHtml(itemName(l.itemId))} × ${l.amount}</span><span>${yen(l.subtotal)}</span></div>`).join('') +
+        lines.map(l => `<div class="chat-confirm-line"><span>${escapeHtml(itemName(l.itemId))}${l.label ? ' <small>' + escapeHtml(l.label) + '</small>' : ''} × ${l.amount}</span><span>${yen(l.subtotal)}</span></div>`).join('') +
         `<div class="chat-confirm-line total"><span>${escapeHtml(T('cart_total'))}</span><span>${yen(getCartTotal())}</span></div>` +
         `<button type="button" class="chat-confirm-btn">✅ ${escapeHtml(T('ai_confirm'))}</button>`;
     card.querySelector('button').addEventListener('click', checkoutCart);
@@ -373,11 +483,12 @@ async function runActions(actions) {
     for (const a of actions || []) {
         switch (a.type) {
             case 'add_to_cart':
-                addToCart(a.itemId, a.amount);
-                addNote('🛒 ' + T('ai_added') + ': ' + itemName(a.itemId) + ' × ' + a.amount);
+                addToCart(a.itemId, a.amount, a);
+                { const lbl = optLabel(a.itemId, normOptions(a.itemId, a));
+                  addNote('🛒 ' + T('ai_added') + ': ' + itemName(a.itemId) + (lbl ? ' ' + lbl : '') + ' × ' + a.amount); }
                 break;
             case 'remove_from_cart':
-                removeFromCart(a.itemId);
+                removeItemFromCart(a.itemId);
                 addNote('🗑 ' + T('ai_removed') + ': ' + itemName(a.itemId));
                 break;
             case 'show_cart':

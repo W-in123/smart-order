@@ -76,14 +76,21 @@ foreach ($items as $i) {
         'id' => (int)$i['id'], 'name' => $i['name'],
         'price' => promo_price((int)$i['price'], $DISC[(int)$i['id']] ?? 0), // キャンペーン価格
         'basePrice' => (int)$i['price'], 'discount' => $DISC[(int)$i['id']] ?? 0,
+        // サイズ（0ならなし。キャンペーン値引き後）とセットの追加料金
+        'priceS' => (int)$i['priceS'] > 0 ? promo_price((int)$i['priceS'], $DISC[(int)$i['id']] ?? 0) : 0,
+        'priceL' => (int)$i['priceL'] > 0 ? promo_price((int)$i['priceL'], $DISC[(int)$i['id']] ?? 0) : 0,
+        'setPrice' => (int)$i['setPrice'],
         'ingredients' => (string)($i['ingredients'] ?? ''), 'allergens' => (string)($i['allergens'] ?? ''),
     ];
 }
-$app = ['tableNo' => $tableNo, 'ui' => $UI, 'menu' => $menuForJs, 'kitchen' => $kitchen, 'theme' => $THEME,
+$SETS = set_choices($pdo);
+$canSet = $SETS['side'] && $SETS['drink'];
+$app = ['sets' => ['side' => array_keys($SETS['side']), 'drink' => array_keys($SETS['drink']), 'largeExtra' => set_large_extra($pdo), 'enabled' => (bool)$canSet],
+        'tableNo' => $tableNo, 'ui' => $UI, 'menu' => $menuForJs, 'kitchen' => $kitchen, 'theme' => $THEME,
         'promos' => array_map(fn($p) => ['id' => $p['id'], 'title' => $p['title'], 'message' => $p['message'], 'endAt' => $p['endAt']], $PROMOS)];
 
 function card($item) {
-    global $DISC;
+    global $DISC, $canSet;
     $img = itemImage($item['id']);
     $id = (int)$item['id'];
     $off = $DISC[$id] ?? 0;
@@ -102,6 +109,11 @@ function card($item) {
             <?php else: ?>
                 <span class="item-price">¥<?php echo number_format($item['price']); ?></span>
             <?php endif; ?>
+            <?php if ($canSet && (int)$item['setPrice'] > 0): ?>
+                <span class="opt-tag">🍟🥤 <span data-i18n="set_label">セット</span> ¥<?php echo number_format(promo_price((int)$item['price'], $off) + (int)$item['setPrice']); ?></span>
+            <?php elseif ((int)$item['priceS'] > 0 || (int)$item['priceL'] > 0): ?>
+                <span class="opt-tag"><?php echo implode(' / ', array_filter([(int)$item['priceS'] > 0 ? 'S' : '', 'M', (int)$item['priceL'] > 0 ? 'L' : ''])); ?></span>
+            <?php endif; ?>
         </div>
     </div>
     <?php return ob_get_clean();
@@ -112,7 +124,7 @@ function card($item) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>スマートオーダー - Table <?php echo $tableNo; ?></title>
+    <title>Burger Queen's Smart Order - Table <?php echo $tableNo; ?></title>
     <link rel="icon" href="images/favicon.png">
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
@@ -131,9 +143,9 @@ function card($item) {
     <!-- Top bar -->
     <div class="top-bar">
         <div class="brand">
-            <span class="logo-wrap"><img src="images/logo.png" alt="SmartOrder" class="logo"></span>
+            <span class="logo-wrap"><img src="images/logo.png" alt="Burger Queen's Smart Order" class="logo"></span>
             <div style="display:flex; flex-direction:column; gap:4px;">
-                <span style="font-size: 0.75em; letter-spacing: 0.15em; color: #f5bd41; font-weight: 900;">SMART ORDER</span>
+                <span style="font-size: 0.75em; letter-spacing: 0.15em; color: #f5bd41; font-weight: 900;">BURGER QUEEN'S SMART ORDER</span>
                 <span style="font-size: 2em; font-weight: 900; letter-spacing: 0.05em;">TABLE <?php echo $tableNo; ?></span>
             </div>
         </div>
@@ -181,6 +193,7 @@ function card($item) {
     <?php endif; ?>
 
     <h1 data-i18n="menu">メニュー</h1>
+    <p class="tax-note" data-i18n="tax_note">表示価格はすべて税込です</p>
 
     <!-- Category Navigation -->
     <div class="category-nav">
@@ -245,6 +258,7 @@ function card($item) {
     <div class="modal-content">
         <h3 id="modalItemName">商品名</h3>
         <div id="modalItemJa" class="modal-item-ja"></div>
+        <div id="modalOptions" class="item-options"></div>
         <div id="modalItemInfo" class="item-detail"></div>
         <p style="color: #502314; font-weight: 600;" data-i18n="order_question">この商品を注文しますか?</p>
 
@@ -256,6 +270,8 @@ function card($item) {
                 <button type="button" class="btn-qty" onclick="changeQuantity(1)">+</button>
             </div>
         </div>
+
+        <div class="modal-total"><span data-i18n="cart_total">合計:</span> <b id="modalTotal">¥0</b></div>
 
         <div class="modal-buttons">
             <button class="btn-cancel" onclick="closeModal()" data-i18n="cancel">キャンセル</button>

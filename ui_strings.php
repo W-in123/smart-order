@@ -51,4 +51,13 @@ return [
     'limited'         => '期間限定',
     'off'             => '{p}%OFF',
     'promo_until'     => '{date}まで',
+    'tax_note'        => '表示価格はすべて税込です',
+    'size'            => 'サイズ',
+    'size_label'      => '{s}サイズ',
+    'single'          => '単品',
+    'set_label'       => 'セット',
+    'set_large'       => 'Lセット',
+    'set_desc'        => 'サイド＋ドリンク付き',
+    'set_side'        => 'サイド',
+    'set_drink'       => 'ドリンク',
 ];

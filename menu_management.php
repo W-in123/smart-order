@@ -35,6 +35,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             back();
         }
 
+        // ---- セットの設定 ----
+        if ($action === 'set_settings') {
+            setting_set($pdo, 'set_large_extra', (string)max(0, min(1000, (int)($_POST['set_large_extra'] ?? 100))));
+            flash('セットの設定を保存しました');
+            back();
+        }
+
         // ---- 商品を追加 / 変更 ----
         if ($action === 'add_item' || $action === 'update_item') {
             $name     = trim($_POST['name'] ?? '');
@@ -43,21 +50,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ingredients = mb_substr(trim($_POST['ingredients'] ?? ''), 0, 500);
             // アレルゲンは「、」や空白でも区切れるようにして、カンマ区切りにそろえる
             $allergens = implode(',', array_filter(array_map('trim', preg_split('/[,、，\s]+/u', $_POST['allergens'] ?? ''))));
+            // サイズ（通常の価格がM）とセット
+            $priceS   = max(0, (int)($_POST['priceS'] ?? 0));
+            $priceL   = max(0, (int)($_POST['priceL'] ?? 0));
+            $setPrice = max(0, (int)($_POST['setPrice'] ?? 0));
+            $setRole  = in_array($_POST['setRole'] ?? '', ['side', 'drink'], true) ? $_POST['setRole'] : '';
             if ($name === '' || $price <= 0 || $category <= 0) {
                 flash('商品名・価格・カテゴリを正しく入力してください');
                 back();
             }
 
             if ($action === 'add_item') {
-                $stmt = $pdo->prepare("INSERT INTO sItem (name, price, category, state, featured, ingredients, allergens) VALUES (:n, :p, :c, 1, 0, :ing, :al)");
-                $stmt->execute([':n' => $name, ':p' => $price, ':c' => $category, ':ing' => $ingredients, ':al' => $allergens]);
+                $stmt = $pdo->prepare("INSERT INTO sItem (name, price, category, state, featured, ingredients, allergens, priceS, priceL, setPrice, setRole) VALUES (:n, :p, :c, 1, 0, :ing, :al, :ps, :pl, :sp, :sr)");
+                $stmt->execute([':n' => $name, ':p' => $price, ':c' => $category, ':ing' => $ingredients, ':al' => $allergens, ':ps' => $priceS, ':pl' => $priceL, ':sp' => $setPrice, ':sr' => $setRole]);
                 $itemId = (int)$pdo->lastInsertId();
                 $msg = '商品「' . $name . '」を追加しました';
             } else {
                 $itemId = (int)($_POST['id'] ?? 0);
                 $state  = isset($_POST['state']) ? 1 : 0;
-                $stmt = $pdo->prepare("UPDATE sItem SET name = :n, price = :p, category = :c, state = :s, ingredients = :ing, allergens = :al WHERE id = :id");
-                $stmt->execute([':n' => $name, ':p' => $price, ':c' => $category, ':s' => $state, ':ing' => $ingredients, ':al' => $allergens, ':id' => $itemId]);
+                $stmt = $pdo->prepare("UPDATE sItem SET name = :n, price = :p, category = :c, state = :s, ingredients = :ing, allergens = :al, priceS = :ps, priceL = :pl, setPrice = :sp, setRole = :sr WHERE id = :id");
+                $stmt->execute([':n' => $name, ':p' => $price, ':c' => $category, ':s' => $state, ':ing' => $ingredients, ':al' => $allergens, ':ps' => $priceS, ':pl' => $priceL, ':sp' => $setPrice, ':sr' => $setRole, ':id' => $itemId]);
                 $msg = '商品「' . $name . '」を保存しました';
             }
 
@@ -91,6 +103,26 @@ $items      = $pdo->query("SELECT * FROM sItem ORDER BY category ASC, id ASC")->
 $message = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 
+// サイズ・セットの入力欄
+function optionFields($item = []) {
+    $v = fn($k) => (int)($item[$k] ?? 0) ?: '';
+    $role = $item['setRole'] ?? '';
+    ob_start(); ?>
+    <div class="opt-fields">
+        <label>Sサイズ ¥<input type="number" name="priceS" min="0" value="<?php echo $v('priceS'); ?>" placeholder="なし"></label>
+        <label>Lサイズ ¥<input type="number" name="priceL" min="0" value="<?php echo $v('priceL'); ?>" placeholder="なし"></label>
+        <label>セット追加料金 +¥<input type="number" name="setPrice" min="0" value="<?php echo $v('setPrice'); ?>" placeholder="なし"></label>
+        <label>セットの選択肢
+            <select name="setRole">
+                <option value="" <?php echo $role === '' ? 'selected' : ''; ?>>なし</option>
+                <option value="side" <?php echo $role === 'side' ? 'selected' : ''; ?>>🍟 サイド</option>
+                <option value="drink" <?php echo $role === 'drink' ? 'selected' : ''; ?>>🥤 ドリンク</option>
+            </select>
+        </label>
+    </div>
+    <?php return ob_get_clean();
+}
+
 function imageUrl($id, $dir) {
     foreach (['jpg', 'png', 'webp', 'svg'] as $ext) {
         $file = $dir . '/' . (int)$id . '.' . $ext;
@@ -104,7 +136,7 @@ function imageUrl($id, $dir) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>メニュー編集 - SmartOrder</title>
+    <title>メニュー編集 - Burger Queen's Smart Order</title>
     <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
@@ -123,6 +155,10 @@ function imageUrl($id, $dir) {
         .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #f5ebdc; border: 2px solid #f5bd41; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #999; }
         .flash { padding: 14px 18px; background: #e8f5ea; border: 2px solid #2d7a3e; color: #2d7a3e; border-radius: 12px; font-weight: 900; margin-bottom: 20px; }
         label.check { font-weight: 900; display: flex; align-items: center; gap: 6px; }
+        .opt-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.85rem; font-weight: 700; color: #5a4336; }
+        .opt-fields label { display: flex; align-items: center; gap: 4px; }
+        .row .opt-fields input[type=number] { width: 86px; padding: 6px 8px; font-size: 0.9rem; }
+        .row .opt-fields select { padding: 6px 8px; font-size: 0.9rem; }
     </style>
 </head>
 <body>
@@ -155,7 +191,24 @@ function imageUrl($id, $dir) {
             <input type="file" name="image" accept="image/*">
             <input type="text" name="ingredients" placeholder="原材料（例: ビーフパティ、チーズ、バンズ）" style="flex-basis:100%;">
             <input type="text" name="allergens" placeholder="アレルゲン（例: 小麦,卵,乳,大豆）" style="flex-basis:100%;">
+            <?php echo optionFields(); ?>
             <button type="submit" class="btn btn-small">追加</button>
+        </form>
+    </div>
+
+    <!-- サイズ・セットの説明と設定 -->
+    <div class="panel">
+        <h2>🍟🥤 サイズ・セット</h2>
+        <p style="margin-top: 0; font-size: 0.9rem;">
+            ・<b>サイズ</b>：通常の価格が <b>M</b> です。S・Lの価格を入れるとお客様がサイズを選べます（空欄ならそのサイズなし）。<br>
+            ・<b>セット</b>：「セット追加料金」を入れた商品は、サイド（M）＋ドリンク（M）付きのセットにできます。<br>
+            ・セットで選べるサイド・ドリンクは、各商品の「セットの選択肢」で決めます。<br>
+            ・キャンペーンの値引きは商品の価格に適用されます（セット追加料金は値引きなし）。
+        </p>
+        <form method="POST" class="row">
+            <input type="hidden" name="action" value="set_settings">
+            <label class="check">Lセットにする追加料金 +¥<input type="number" name="set_large_extra" min="0" max="1000" value="<?php echo (int)setting_get($pdo, 'set_large_extra', '100'); ?>"></label>
+            <button type="submit" class="btn btn-small">保存</button>
         </form>
     </div>
 
@@ -189,6 +242,7 @@ function imageUrl($id, $dir) {
             <button type="submit" class="btn btn-small">保存</button>
             <input type="text" name="ingredients" value="<?php echo htmlspecialchars($item['ingredients'] ?? ''); ?>" placeholder="原材料" style="flex-basis:100%;">
             <input type="text" name="allergens" value="<?php echo htmlspecialchars($item['allergens'] ?? ''); ?>" placeholder="アレルゲン（カンマ区切り）" style="flex-basis:100%;">
+            <?php echo optionFields($item); ?>
         </form>
         <?php endforeach; ?>
     </div>

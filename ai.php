@@ -51,20 +51,27 @@ $menu = menu_for_ai($pdo);
 $byId = [];
 foreach ($menu['items'] as $it) $byId[$it['id']] = $it;
 
+$rows = [];
+foreach ($pdo->query("SELECT * FROM sItem WHERE state = 1") as $r) $rows[(int)$r['id']] = $r;
 $cartLines = [];
 $cartTotal = 0;
-foreach ($cart as $c) {
+foreach (array_slice($cart, 0, 30) as $c) {
     $id = (int)($c['itemId'] ?? 0); $amt = (int)($c['amount'] ?? 0);
-    if (isset($byId[$id]) && $amt > 0) {
-        $cartLines[] = ['itemId' => $id, 'name' => $byId[$id]['name'], 'amount' => $amt, 'subtotal_yen' => $byId[$id]['price_yen'] * $amt];
-        $cartTotal += $byId[$id]['price_yen'] * $amt;
+    if (isset($byId[$id], $rows[$id]) && $amt > 0) {
+        try { $line = line_price($pdo, $rows[$id], $c); } catch (Exception $e) { continue; }
+        $cartLines[] = ['itemId' => $id, 'name' => $byId[$id]['name'], 'options' => $line['label'], 'amount' => $amt, 'subtotal_yen' => $line['price'] * $amt];
+        $cartTotal += $line['price'] * $amt;
     }
 }
+$setInfo = set_choices($pdo);
+$setText = ($setInfo['side'] && $setInfo['drink'])
+    ? "Items with set_price_yen can be ordered as a set: the item + one side (M) + one drink (M). A large set (L) makes the side and drink L.\nSet sides: " . json_encode($setInfo['side'], JSON_UNESCAPED_UNICODE) . "\nSet drinks: " . json_encode($setInfo['drink'], JSON_UNESCAPED_UNICODE)
+    : "(sets are not available)";
 
 $langNames = ['ja' => 'Japanese', 'en' => 'English', 'zh-CN' => 'Simplified Chinese', 'zh-TW' => 'Traditional Chinese', 'ko' => 'Korean', 'vi' => 'Vietnamese', 'th' => 'Thai', 'es' => 'Spanish', 'fr' => 'French', 'my' => 'Burmese (Myanmar)'];
 $displayLangName = $langNames[$displayLang] ?? $displayLang;
 
-$system = "You are the friendly ordering assistant of \"SmartOrder\", a burger restaurant in Japan. You are helping the customer at table {$tableNo} on their phone.
+$system = "You are the friendly ordering assistant of \"Burger Queen\" (Burger Queen's Smart Order), a burger restaurant in Japan. You are helping the customer at table {$tableNo} on their phone.
 
 LANGUAGE
 - Always reply in the language of the customer's latest message. The menu on their screen is currently shown in {$displayLangName}.
@@ -74,6 +81,7 @@ LANGUAGE
 
 WHAT YOU CAN DO (put these in \"actions\"; the app performs them)
 - add_to_cart {itemId, amount}: when the customer wants something. Match their words to the closest menu item by meaning even if the name is different (for example a \"cheeseburger\" or \"burger\" request matches the burger with cheese, \"coke\" or \"soda\" matches the cola, \"chips\" matches the fries) and add it right away, then say which item you added. Only ask a question when two items match equally well. Use only itemIds from the menu. amount defaults to 1.
+  Options: size \"S\"/\"M\"/\"L\" for items with sizes_yen (M if not said). For a set: set=true, setSize \"M\" or \"L\", side = itemId from Set sides, drink = itemId from Set drinks. If they want a set but did not say which drink, ask which drink first (list the choices) instead of adding. If they order an item that has a set without saying set or single, add it as single and you may briefly offer the set once.
 - remove_from_cart {itemId}: when they want to remove something from the cart.
 - show_cart: when they want to see their cart.
 - confirm_order: when they say they want to order now / that's all / confirm. The app then shows a confirmation card with an order button the customer taps; never say the order is already placed — ask them to check and tap the button. Use it only if the cart (after your add_to_cart actions) is not empty.
@@ -83,6 +91,9 @@ WHAT YOU CAN DO (put these in \"actions\"; the app performs them)
 
 MENU (only these items exist; prices in yen, tax included)
 " . json_encode($menu['items'], JSON_UNESCAPED_UNICODE) . "
+
+SETS AND SIZES
+" . $setText . "
 
 CURRENT CART
 " . ($cartLines ? json_encode($cartLines, JSON_UNESCAPED_UNICODE) . " total {$cartTotal} yen" : "(empty)") . "
@@ -141,6 +152,11 @@ $schema = [
                     'callType' => ['type' => 'STRING', 'enum' => ['staff', 'water', 'bill', 'allergy']],
                     'message'  => ['type' => 'STRING'],
                     'lang'     => ['type' => 'STRING'],
+                    'size'     => ['type' => 'STRING', 'enum' => ['S', 'M', 'L']],
+                    'set'      => ['type' => 'BOOLEAN'],
+                    'setSize'  => ['type' => 'STRING', 'enum' => ['M', 'L']],
+                    'side'     => ['type' => 'INTEGER'],
+                    'drink'    => ['type' => 'INTEGER'],
                 ],
                 'required' => ['type'],
             ],
@@ -181,7 +197,10 @@ foreach (($res['actions'] ?? []) as $a) {
             $id = (int)($a['itemId'] ?? 0);
             if (!isset($byId[$id])) break;
             $amt = max(1, min(20, (int)($a['amount'] ?? 1)));
-            $actions[] = ['type' => $type, 'itemId' => $id, 'amount' => $amt, 'name' => $byId[$id]['name'], 'price' => $byId[$id]['price_yen']];
+            $opt = ['size' => in_array($a['size'] ?? '', ['S', 'M', 'L'], true) ? $a['size'] : '', 'set' => !empty($a['set']) ? 1 : 0,
+                    'setSize' => ($a['setSize'] ?? '') === 'L' ? 'L' : 'M', 'side' => (int)($a['side'] ?? 0), 'drink' => (int)($a['drink'] ?? 0)];
+            try { $line = line_price($pdo, $rows[$id], $opt); } catch (Exception $e) { $opt['set'] = 0; $line = line_price($pdo, $rows[$id], $opt); }
+            $actions[] = ['type' => $type, 'itemId' => $id, 'amount' => $amt, 'name' => $byId[$id]['name'], 'price' => $line['price'], 'options' => $line['label']] + $opt;
             break;
         case 'remove_from_cart':
             $id = (int)($a['itemId'] ?? 0);

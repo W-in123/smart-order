@@ -42,7 +42,7 @@ catch (Exception $e) {
  */
 function smartorder_migrate(PDO $pdo) {
     $version = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
-    if ($version >= 3) return; // 最新
+    if ($version >= 4) return; // 最新
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS sCategory (
@@ -126,6 +126,12 @@ function smartorder_migrate(PDO $pdo) {
     $addColumn('sItem', 'ingredients', "TEXT DEFAULT ''");
     $addColumn('sItem', 'allergens', "TEXT DEFAULT ''");
     $addColumn('sOrder', 'createdAt', "TEXT");
+    // サイズ（S/M/L）とセット
+    $addColumn('sItem', 'priceS', "INTEGER DEFAULT 0");    // Sサイズの価格（0ならSなし）。通常の価格がM
+    $addColumn('sItem', 'priceL', "INTEGER DEFAULT 0");    // Lサイズの価格（0ならLなし）
+    $addColumn('sItem', 'setPrice', "INTEGER DEFAULT 0");  // セットにする追加料金（0ならセットなし）
+    $addColumn('sItem', 'setRole', "TEXT DEFAULT ''");     // セットの選択肢: '' / side / drink
+    $addColumn('sOrder', 'options', "TEXT DEFAULT ''");    // 例「Lセット（フライドポテト・コーラ）」
 
     // 初回のみサンプルメニュー
     if ((int)$pdo->query("SELECT COUNT(*) FROM sItem")->fetchColumn() === 0) {
@@ -162,7 +168,25 @@ function smartorder_migrate(PDO $pdo) {
         $stmt->execute([':i' => $data[0], ':a' => $data[1], ':n' => $name]);
     }
 
-    $pdo->exec('PRAGMA user_version = 3');
+    // サンプル商品のサイズ・セット（まだ何も設定されていない商品だけ）
+    if ($version < 4) {
+        $defaults = [
+            'ワッパーチーズ'     => [0, 0, 300, ''],
+            'チキンクリスプ'     => [0, 0, 300, ''],
+            'フィッシュバーガー' => [0, 0, 300, ''],
+            'フライドポテト'     => [190, 330, 0, 'side'],
+            'オニオンリング'     => [0, 0, 0, 'side'],
+            'コーラ'             => [150, 250, 0, 'drink'],
+            'アイスティー'       => [150, 250, 0, 'drink'],
+        ];
+        $stmt = $pdo->prepare("UPDATE sItem SET priceS = :s, priceL = :l, setPrice = :sp, setRole = :r
+            WHERE name = :n AND COALESCE(priceS,0) = 0 AND COALESCE(priceL,0) = 0 AND COALESCE(setPrice,0) = 0 AND COALESCE(setRole,'') = ''");
+        foreach ($defaults as $name => $d) {
+            $stmt->execute([':s' => $d[0], ':l' => $d[1], ':sp' => $d[2], ':r' => $d[3], ':n' => $name]);
+        }
+    }
+
+    $pdo->exec('PRAGMA user_version = 4');
 }
 
 // ---------- 設定の読み書き ----------
@@ -231,6 +255,57 @@ function active_theme(PDO $pdo) {
         if (in_array($p['theme'], ['christmas', 'newyear', 'sale'], true)) return $p['theme'];
     }
     return 'none';
+}
+
+// ---------- サイズ・セット ----------
+// セットで選べるサイドとドリンク（販売中の商品だけ）
+function set_choices(PDO $pdo) {
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    $cache = ['side' => [], 'drink' => []];
+    foreach ($pdo->query("SELECT id, name, setRole FROM sItem WHERE state = 1 AND setRole IN ('side', 'drink') ORDER BY price, id") as $r) {
+        $cache[$r['setRole']][(int)$r['id']] = $r['name'];
+    }
+    return $cache;
+}
+
+// Lセットにするときの追加料金
+function set_large_extra(PDO $pdo) {
+    return max(0, (int)setting_get($pdo, 'set_large_extra', '100'));
+}
+
+/**
+ * 注文1行の単価と、キッチン向けの説明を決める（価格は必ずサーバー側で計算）
+ * $item: sItem の行 / $opt: ['size' => 'S'|'M'|'L', 'set' => 0|1, 'setSize' => 'M'|'L', 'side' => id, 'drink' => id]
+ * 返す: ['price' => 単価, 'label' => '例: Lセット（フライドポテト・コーラ）']
+ */
+function line_price(PDO $pdo, array $item, array $opt) {
+    $id  = (int)$item['id'];
+    $off = item_discounts($pdo)[$id] ?? 0;
+    $pS = (int)($item['priceS'] ?? 0);
+    $pL = (int)($item['priceL'] ?? 0);
+    $size = strtoupper((string)($opt['size'] ?? ''));
+    $base = (int)$item['price'];
+    $label = [];
+    if ($pS > 0 || $pL > 0) {             // サイズのある商品（指定がなければM）
+        if ($size === 'S' && $pS > 0)      { $base = $pS; $label[] = 'Sサイズ'; }
+        elseif ($size === 'L' && $pL > 0)  { $base = $pL; $label[] = 'Lサイズ'; }
+        else                               { $label[] = 'Mサイズ'; }
+    }
+    $price = promo_price($base, $off);
+
+    if (!empty($opt['set']) && (int)($item['setPrice'] ?? 0) > 0) {
+        $choices = set_choices($pdo);
+        if (!$choices['side'] || !$choices['drink']) throw new Exception('セットのサイド・ドリンクが登録されていません');
+        $side  = (int)($opt['side'] ?? 0);
+        $drink = (int)($opt['drink'] ?? 0);
+        if (!isset($choices['side'][$side]))   $side  = array_key_first($choices['side']);
+        if (!isset($choices['drink'][$drink])) $drink = array_key_first($choices['drink']);
+        $large = strtoupper((string)($opt['setSize'] ?? 'M')) === 'L';
+        $price += (int)$item['setPrice'] + ($large ? set_large_extra($pdo) : 0);
+        $label[] = ($large ? 'Lセット' : 'セット') . '（' . $choices['side'][$side] . '・' . $choices['drink'][$drink] . '）';
+    }
+    return ['price' => $price, 'label' => implode(' ', $label)];
 }
 
 return $pdo;

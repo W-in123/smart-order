@@ -161,10 +161,22 @@ function menu_for_ai(PDO $pdo) {
     }
     $items = [];
     $disc = item_discounts($pdo);
-    foreach ($pdo->query("SELECT id, name, price, category, featured, ingredients, allergens FROM sItem WHERE state = 1 ORDER BY category, id") as $i) {
+    $sets = set_choices($pdo);
+    $canSet = $sets['side'] && $sets['drink'];
+    $largeExtra = set_large_extra($pdo);
+    foreach ($pdo->query("SELECT id, name, price, category, featured, ingredients, allergens, priceS, priceL, setPrice FROM sItem WHERE state = 1 ORDER BY category, id") as $i) {
         if (!isset($cats[(int)$i['category']])) continue;
         $off = $disc[(int)$i['id']] ?? 0;
-        $items[] = [
+        $extra = [];
+        if ((int)$i['priceS'] > 0 || (int)$i['priceL'] > 0) {
+            $extra['sizes_yen'] = array_filter(['S' => (int)$i['priceS'] > 0 ? promo_price((int)$i['priceS'], $off) : 0,
+                'M' => promo_price((int)$i['price'], $off), 'L' => (int)$i['priceL'] > 0 ? promo_price((int)$i['priceL'], $off) : 0]);
+        }
+        if ($canSet && (int)$i['setPrice'] > 0) {
+            $extra['set_price_yen'] = promo_price((int)$i['price'], $off) + (int)$i['setPrice'];
+            $extra['large_set_price_yen'] = $extra['set_price_yen'] + $largeExtra;
+        }
+        $items[] = $extra + [
             'id'          => (int)$i['id'],
             'name'        => $i['name'],
             'price_yen'   => promo_price((int)$i['price'], $off), // キャンペーン中は値引き後

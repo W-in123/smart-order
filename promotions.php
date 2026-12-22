@@ -112,7 +112,7 @@ function status_of($p, $now) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>キャンペーン管理 - SmartOrder</title>
+    <title>キャンペーン管理 - Burger Queen's Smart Order</title>
     <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>

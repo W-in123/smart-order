@@ -22,7 +22,7 @@ $baseUrl  = $protocol . '://' . $_SERVER['HTTP_HOST'] . $folder . '/index.php?ta
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QRコード生成 - SmartOrder</title>
+    <title>QRコード生成 - Burger Queen's Smart Order</title>
     <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
@@ -97,7 +97,7 @@ $baseUrl  = $protocol . '://' . $_SERVER['HTTP_HOST'] . $folder . '/index.php?ta
             $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=' . urlencode($tableUrl);
         ?>
         <div class="qr-card">
-            <h3>🍔 SmartOrder</h3>
+            <h3>🍔 Burger Queen's Smart Order</h3>
             <div class="qr-table">TABLE <?php echo $i; ?></div><br>
             <img src="<?php echo htmlspecialchars($qrCodeUrl); ?>" alt="Table <?php echo $i; ?> QR" class="qr-img">
             <p style="color: #502314; font-weight: 900; margin: 14px 0 0;">📱 スマホで読み取って注文</p>

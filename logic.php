@@ -28,16 +28,22 @@ try {
     $now = date('Y-m-d H:i:s');
 
     // 商品の価格を取得（販売中の商品だけ）
-    $stmt = $pdo->prepare("SELECT price FROM sItem WHERE id = :id AND state = 1");
+    $stmt = $pdo->prepare("SELECT * FROM sItem WHERE id = :id AND state = 1");
     $stmt->bindValue(':id', $itemId, PDO::PARAM_INT);
     $stmt->execute();
     $item = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$item) {
         throw new Exception('商品が見つかりません');
     }
-    // キャンペーン中なら値引き後の価格（価格は必ずサーバー側で決める）
-    $discounts = item_discounts($pdo);
-    $price    = promo_price((int)$item['price'], $discounts[$itemId] ?? 0);
+    // サイズ・セット・キャンペーンを反映した価格（価格は必ずサーバー側で決める）
+    $line = line_price($pdo, $item, [
+        'size'    => $_POST['size'] ?? '',
+        'set'     => !empty($_POST['set']),
+        'setSize' => $_POST['setSize'] ?? 'M',
+        'side'    => (int)($_POST['side'] ?? 0),
+        'drink'   => (int)($_POST['drink'] ?? 0),
+    ]);
+    $price    = $line['price'];
     $subtotal = $price * $amount;
 
     // このテーブルの「食事中」の注文があればそれに追加、なければ新しく作る
@@ -60,7 +66,8 @@ try {
     }
 
     // 注文明細を追加
-    $stmt = $pdo->prepare("INSERT INTO sOrder (orderNo, itemNo, amount, price, subtotal, createdAt) VALUES (:orderNo, :itemNo, :amount, :price, :subtotal, :now)");
+    $stmt = $pdo->prepare("INSERT INTO sOrder (orderNo, itemNo, amount, price, subtotal, createdAt, options) VALUES (:orderNo, :itemNo, :amount, :price, :subtotal, :now, :options)");
+    $stmt->bindValue(':options', $line['label']);
     $stmt->bindValue(':now', $now);
     $stmt->bindValue(':orderNo', $orderNo);
     $stmt->bindValue(':itemNo', $itemId, PDO::PARAM_INT);

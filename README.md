@@ -1,10 +1,10 @@
 **English** | [日本語](README.ja.md)
 
-<img src="images/logo.png" width="96" alt="SmartOrder logo">
+<img src="images/logo.png" width="96" alt="Burger Queen's Smart Order logo">
 
-# SmartOrder: AI-Powered Table Ordering System
+# Burger Queen's Smart Order: AI-Powered Table Ordering System
 
-A mobile table-ordering system for restaurants. Customers scan a QR code at their table, then browse the menu, chat with an AI assistant in their own language, check allergens and call staff, all from their phone. Staff see orders and calls appear live on an admin dashboard.
+A mobile table-ordering system for a fictional burger restaurant, **Burger Queen**. Customers scan a QR code at their table, then browse the menu, chat with an AI assistant in their own language, check allergens and call staff, all from their phone. Staff see orders and calls appear live on an admin dashboard.
 
 **Live demo (customer view):** https://lafe.gt.tc/index.php?tableNo=1  
 **Admin dashboard demo:** available on request
@@ -13,6 +13,7 @@ A mobile table-ordering system for restaurants. Customers scan a QR code at thei
 
 <p>
   <img src="docs/screenshots/menu.png" width="200" alt="Menu">
+  <img src="docs/screenshots/sets.png" width="200" alt="Set menu and sizes">
   <img src="docs/screenshots/allergens.png" width="200" alt="Allergen information">
   <img src="docs/screenshots/ai-assistant.png" width="200" alt="AI assistant">
   <img src="docs/screenshots/staff-call.png" width="200" alt="Staff call">
@@ -27,6 +28,7 @@ A mobile table-ordering system for restaurants. Customers scan a QR code at thei
 |---|---|
 | 📱 **QR ordering per table** | Each table has its own QR code (`index.php?tableNo=N`). Orders are grouped per table until checkout. |
 | 🤖 **AI ordering assistant** | Chat in any language: *"Can I have a cheeseburger and a coke?"* The AI matches the request to real menu items, adds them to the cart, and shows a confirmation card. The customer taps once to place the order. |
+| 🍟 **Set menus and sizes** | Make any burger a set (side + drink) or a large set, and pick S / M / L for fries and drinks. The price updates live in the item popup, and the kitchen sees e.g. *Lセット（フライドポテト・コーラ）*. The AI can order sets and sizes too. |
 | 🌐 **Automatic menu translation** | 10 languages including Myanmar (မြန်မာ), plus any language the customer writes in. The menu follows the phone's language, or the language the customer chats in. Each translation is generated once by AI and then cached. |
 | ⚠️ **Allergen information** | Every item shows its ingredients and allergens. The AI answers allergy questions **only from this data**, never says something is "100% safe", and calls staff for serious allergies. |
 | 🔔 **Staff call button** | Call staff, ask for water, or request the bill with one tap. |
@@ -39,7 +41,7 @@ A mobile table-ordering system for restaurants. Customers scan a QR code at thei
 | 🔴 **Live notifications** | Staff calls and new orders appear within seconds, with an optional sound and a tab-title badge. |
 | 🧾 **Order management** | Sort orders, view details, mark tables as paid. |
 | 🎉 **Campaign manager** | Create, schedule, pause and delete campaigns: period, discount %, target items and seasonal theme. One-click Christmas and New Year presets. Sale prices are always decided on the server. |
-| 🍔 **Menu editor** | Add or edit items, prices, photos, categories, ingredients and allergens, with no SQL needed. |
+| 🍔 **Menu editor** | Add or edit items, prices, S/L size prices, set prices and set choices, photos, categories, ingredients and allergens, with no SQL needed. |
 | ⭐ **Recommended items**, 📱 **QR code generator**, 🤖 **AI settings** (API key, connection test, busy threshold) | |
 
 <img src="docs/screenshots/admin.png" width="820" alt="Admin dashboard with live notifications">

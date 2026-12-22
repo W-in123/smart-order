@@ -72,7 +72,8 @@ foreach ($details as $d) {
         <tbody>
             <?php foreach ($details as $detail): ?>
             <tr>
-                <td><?php echo htmlspecialchars($detail['name']); ?></td>
+                <td><?php echo htmlspecialchars($detail['name']); ?>
+                    <?php if (!empty($detail['options'])): ?><div style="font-size: 0.85em; color: #7a6558; font-weight: 700;"><?php echo htmlspecialchars($detail['options']); ?></div><?php endif; ?></td>
                 <td>¥<?php echo number_format($detail['price']); ?></td>
                 <td><?php echo htmlspecialchars($detail['amount']); ?></td>
                 <td>¥<?php echo number_format($detail['price'] * $detail['amount']); ?></td>

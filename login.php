@@ -24,14 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管理画面ログイン - SmartOrder</title>
+    <title>管理画面ログイン - Burger Queen's Smart Order</title>
     <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
 </head>
 <body>
 <div class="container" style="display:flex; align-items:center; justify-content:center;">
     <form method="POST" style="width:100%; max-width:380px; margin-top:80px; padding:32px; border:3px solid #f5bd41; border-radius:20px; background:#fff; text-align:center; box-shadow:0 8px 24px rgba(80,35,20,0.15);">
-        <img src="images/logo.png" alt="SmartOrder" style="width:96px; height:96px; display:block; margin:0 auto 6px;">
+        <img src="images/logo.png" alt="Burger Queen's Smart Order" style="width:96px; height:96px; display:block; margin:0 auto 6px;">
         <h1 style="text-align:center; font-size:1.8rem; margin-top:0;">🔒 管理画面</h1>
         <p style="font-weight:600;">パスワードを入力してください</p>
         <?php if ($error): ?>

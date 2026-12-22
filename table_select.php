@@ -6,7 +6,7 @@ require_once 'pdo.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>テーブル選択 - SmartOrder</title>
+    <title>テーブル選択 - Burger Queen's Smart Order</title>
     <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
@@ -114,7 +114,7 @@ require_once 'pdo.php';
 <div class="container">
     <div class="welcome-header">
         <img src="images/logo.png" alt="" style="width:110px; height:110px; display:block; margin:0 auto 4px;">
-        <h1>SmartOrder</h1>
+        <h1>Burger Queen's<br>Smart Order</h1>
         <p>ご利用のテーブル番号を選択してください</p>
     </div>
     
