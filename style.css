@@ -748,3 +748,77 @@ table th { background: var(--brand); color: #fff; }
   .fab-stack { bottom: 92px; right: 12px; }
   .chat-panel { bottom: 0; max-height: 88vh; z-index: 960; }
 }
+
+/* =========================================================
+   v3: ロゴ・キャンペーン・季節のテーマ・ミャンマー語
+   ========================================================= */
+/* ミャンマー語の文字を表示できるフォント */
+html[lang="my"] body { font-family: "Flame", "Arial Rounded MT Bold", "Myanmar Sangam MN", "Noto Sans Myanmar", "Padauk", "Hiragino Sans", Arial, sans-serif; line-height: 1.7; }
+
+/* ロゴ */
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo-wrap { position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.logo { width: 54px; height: 54px; }
+body.theme-christmas .logo-wrap::after,
+body.theme-newyear .logo-wrap::after,
+body.theme-sale .logo-wrap::after { position: absolute; right: -8px; bottom: -6px; font-size: 1.3rem; line-height: 1; }
+body.theme-christmas .logo-wrap::after { content: "🎄"; }
+body.theme-newyear .logo-wrap::after { content: "🎍"; }
+body.theme-sale .logo-wrap::after { content: "🏷"; }
+
+/* 期間限定の値引き */
+.promo-badge {
+  display: inline-block; margin-bottom: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 900;
+  background: var(--gold, #f5bd41); color: #3b1f12; letter-spacing: 0.02em;
+}
+.price-was { color: #a8968a; font-size: 0.85em; font-weight: 700; margin-right: 4px; }
+
+/* キャンペーンのお知らせ */
+.promo-banner {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px;
+  border-radius: 14px; background: #fff; border: 1px solid var(--line, #ece3da); border-left: 6px solid var(--accent, #d62300);
+}
+.promo-icon { font-size: 2rem; line-height: 1; }
+.promo-title { font-weight: 900; font-size: 1.05rem; }
+.promo-msg { margin-top: 2px; font-size: 0.92rem; color: #5a4336; }
+.promo-until { margin-top: 4px; font-size: 0.8rem; color: var(--muted, #7a6558); font-weight: 700; }
+.promo-christmas { border-left-color: #1f7a4a; background: #f6fbf7; }
+.promo-newyear { border-left-color: #c9a227; background: #fffaf0; }
+
+/* クリスマス：見出しの線を緑に、雪を少しだけ */
+body.theme-christmas .category-title { border-left-color: #1f7a4a; }
+body.theme-newyear .category-title { border-left-color: #c9a227; }
+
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.snow span {
+  position: absolute; top: -24px; color: #b9cbdc; opacity: 0.75; font-size: 14px;
+  animation: snowfall linear infinite;
+}
+.snow span:nth-child(1)  { left: 4%;  animation-duration: 14s; animation-delay: -2s; }
+.snow span:nth-child(2)  { left: 11%; animation-duration: 18s; animation-delay: -9s;  font-size: 10px; }
+.snow span:nth-child(3)  { left: 19%; animation-duration: 16s; animation-delay: -5s; }
+.snow span:nth-child(4)  { left: 27%; animation-duration: 20s; animation-delay: -13s; font-size: 18px; }
+.snow span:nth-child(5)  { left: 35%; animation-duration: 15s; animation-delay: -7s;  font-size: 11px; }
+.snow span:nth-child(6)  { left: 43%; animation-duration: 19s; animation-delay: -1s; }
+.snow span:nth-child(7)  { left: 51%; animation-duration: 17s; animation-delay: -11s; font-size: 12px; }
+.snow span:nth-child(8)  { left: 59%; animation-duration: 21s; animation-delay: -4s;  font-size: 16px; }
+.snow span:nth-child(9)  { left: 67%; animation-duration: 15s; animation-delay: -14s; }
+.snow span:nth-child(10) { left: 75%; animation-duration: 18s; animation-delay: -6s;  font-size: 10px; }
+.snow span:nth-child(11) { left: 82%; animation-duration: 16s; animation-delay: -10s; font-size: 17px; }
+.snow span:nth-child(12) { left: 89%; animation-duration: 20s; animation-delay: -3s; }
+.snow span:nth-child(13) { left: 94%; animation-duration: 14s; animation-delay: -12s; font-size: 11px; }
+.snow span:nth-child(14) { left: 98%; animation-duration: 19s; animation-delay: -8s; }
+@keyframes snowfall {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(18px, 55vh) rotate(180deg); }
+  100% { transform: translate(-8px, 110vh) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+@media (max-width: 768px) {
+  .logo-wrap { width: 52px; height: 52px; border-radius: 14px; }
+  .logo { width: 44px; height: 44px; }
+  .promo-banner { padding: 12px 14px; }
+  .promo-icon { font-size: 1.6rem; }
+}

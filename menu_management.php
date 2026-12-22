@@ -105,6 +105,7 @@ function imageUrl($id, $dir) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>メニュー編集 - SmartOrder</title>
+    <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
         .panel { padding: 20px; margin-bottom: 25px; background: #fdf8f3; border: 3px solid #f5bd41; border-radius: 12px; }

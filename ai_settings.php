@@ -44,6 +44,7 @@ $kitchen = kitchen_status($pdo);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI設定 - SmartOrder</title>
+    <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
         .panel { padding: 22px; margin-bottom: 22px; background: #fdf8f3; border: 3px solid #f5bd41; border-radius: 12px; }

@@ -160,12 +160,16 @@ function menu_for_ai(PDO $pdo) {
         $cats[(int)$c['categoryId']] = $c['categoryName'];
     }
     $items = [];
+    $disc = item_discounts($pdo);
     foreach ($pdo->query("SELECT id, name, price, category, featured, ingredients, allergens FROM sItem WHERE state = 1 ORDER BY category, id") as $i) {
         if (!isset($cats[(int)$i['category']])) continue;
+        $off = $disc[(int)$i['id']] ?? 0;
         $items[] = [
             'id'          => (int)$i['id'],
             'name'        => $i['name'],
-            'price_yen'   => (int)$i['price'],
+            'price_yen'   => promo_price((int)$i['price'], $off), // キャンペーン中は値引き後
+            'regular_price_yen' => (int)$i['price'],
+            'limited_time_discount' => $off ? $off . '% off' : '',
             'category'    => $cats[(int)$i['category']],
             'recommended' => (int)$i['featured'] === 1,
             'ingredients' => (string)$i['ingredients'],

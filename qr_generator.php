@@ -23,6 +23,7 @@ $baseUrl  = $protocol . '://' . $_SERVER['HTTP_HOST'] . $folder . '/index.php?ta
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QRコード生成 - SmartOrder</title>
+    <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
     <style>
         .qr-grid {

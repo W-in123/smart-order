@@ -46,6 +46,7 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>管理画面 - 注文一覧</title>
+    <link rel="icon" href="images/favicon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
 </head>
 <body>
@@ -78,6 +79,7 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
             <a href="menu_management.php" class="btn" style="background: #d62300;">🍔 メニュー編集</a>
             <a href="featured_management.php" class="btn" style="background: #d62300;">⭐ おすすめ商品管理</a>
+            <a href="promotions.php" class="btn" style="background: #d62300;">🎉 キャンペーン</a>
             <a href="qr_generator.php" class="btn" style="background: #502314; color: #f5bd41;">📱 QRコード生成</a>
             <a href="ai_settings.php" class="btn" style="background: #502314; color: #f5bd41;">🤖 AI設定</a>
         </div>

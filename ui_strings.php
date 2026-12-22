@@ -48,4 +48,7 @@ return [
     'chip_order'      => 'チーズバーガーを1つください',
     'language'        => '言語',
     'translating'     => '翻訳中…',
+    'limited'         => '期間限定',
+    'off'             => '{p}%OFF',
+    'promo_until'     => '{date}まで',
 ];

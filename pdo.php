@@ -42,7 +42,7 @@ catch (Exception $e) {
  */
 function smartorder_migrate(PDO $pdo) {
     $version = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
-    if ($version >= 2) return; // 最新
+    if ($version >= 3) return; // 最新
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS sCategory (
@@ -91,6 +91,20 @@ function smartorder_migrate(PDO $pdo) {
         CREATE TABLE IF NOT EXISTS sSetting (
             key   TEXT PRIMARY KEY,
             value TEXT
+        );
+
+        -- キャンペーン（クリスマス・お正月など）
+        CREATE TABLE IF NOT EXISTS sPromotion (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            title           TEXT NOT NULL,
+            message         TEXT DEFAULT '',
+            theme           TEXT DEFAULT 'none',   -- none / christmas / newyear / sale
+            discountPercent INTEGER DEFAULT 0,      -- 0〜90（0なら値引きなし）
+            itemIds         TEXT DEFAULT '',        -- 対象商品のID（カンマ区切り）
+            startAt         TEXT NOT NULL,          -- 'YYYY-MM-DD HH:MM'
+            endAt           TEXT NOT NULL,
+            active          INTEGER DEFAULT 1,      -- 0=停止中
+            createdAt       TEXT
         );
 
         -- 翻訳メニューのキャッシュ（同じ言語を何度もAIに聞かないため）
@@ -148,7 +162,7 @@ function smartorder_migrate(PDO $pdo) {
         $stmt->execute([':i' => $data[0], ':a' => $data[1], ':n' => $name]);
     }
 
-    $pdo->exec('PRAGMA user_version = 2');
+    $pdo->exec('PRAGMA user_version = 3');
 }
 
 // ---------- 設定の読み書き ----------
@@ -176,6 +190,47 @@ function kitchen_status(PDO $pdo) {
     // 目安の待ち時間：基本10分＋基準を超えた1件ごとに2分（最大40分）
     $wait = $busy ? min(40, 10 + ($recent - $threshold) * 2) : 0;
     return ['busy' => $busy, 'recentOrders' => $recent, 'threshold' => $threshold, 'waitMinutes' => $wait];
+}
+
+// ---------- キャンペーン ----------
+// いま開催中のキャンペーン（新しい順）
+function active_promotions(PDO $pdo) {
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    $now = date('Y-m-d H:i');
+    $stmt = $pdo->prepare("SELECT * FROM sPromotion WHERE active = 1 AND startAt <= :now AND endAt >= :now ORDER BY id DESC");
+    $stmt->execute([':now' => $now]);
+    $cache = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $p) {
+        $p['id'] = (int)$p['id'];
+        $p['discountPercent'] = max(0, min(90, (int)$p['discountPercent']));
+        $p['items'] = array_values(array_filter(array_map('intval', explode(',', (string)$p['itemIds']))));
+        $cache[] = $p;
+    }
+    return $cache;
+}
+
+// 商品ID → 値引き率（%）。複数のキャンペーンに入っていれば一番大きい値引き
+function item_discounts(PDO $pdo) {
+    $map = [];
+    foreach (active_promotions($pdo) as $p) {
+        if ($p['discountPercent'] <= 0) continue;
+        foreach ($p['items'] as $id) $map[$id] = max($map[$id] ?? 0, $p['discountPercent']);
+    }
+    return $map;
+}
+
+// 値引き後の価格（1円未満は切り捨て）
+function promo_price($price, $percent) {
+    return $percent > 0 ? (int)floor($price * (100 - $percent) / 100) : (int)$price;
+}
+
+// 画面の飾りに使うテーマ（開催中の、いちばん新しいテーマ付きキャンペーン）
+function active_theme(PDO $pdo) {
+    foreach (active_promotions($pdo) as $p) {
+        if (in_array($p['theme'], ['christmas', 'newyear', 'sale'], true)) return $p['theme'];
+    }
+    return 'none';
 }
 
 return $pdo;

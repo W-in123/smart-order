@@ -63,19 +63,30 @@ function catIcon($name) {
 
 $kitchen = kitchen_status($pdo);
 
+// キャンペーン（値引き・お知らせ・季節の飾り）
+$DISC   = item_discounts($pdo);
+$PROMOS = active_promotions($pdo);
+$THEME  = active_theme($pdo);
+$THEME_ICON = ['christmas' => '🎄', 'newyear' => '🎍', 'sale' => '🏷', 'none' => '🎉'];
+
 // 画面のJavaScriptに渡すデータ
 $menuForJs = [];
 foreach ($items as $i) {
     $menuForJs[(int)$i['id']] = [
-        'id' => (int)$i['id'], 'name' => $i['name'], 'price' => (int)$i['price'],
+        'id' => (int)$i['id'], 'name' => $i['name'],
+        'price' => promo_price((int)$i['price'], $DISC[(int)$i['id']] ?? 0), // キャンペーン価格
+        'basePrice' => (int)$i['price'], 'discount' => $DISC[(int)$i['id']] ?? 0,
         'ingredients' => (string)($i['ingredients'] ?? ''), 'allergens' => (string)($i['allergens'] ?? ''),
     ];
 }
-$app = ['tableNo' => $tableNo, 'ui' => $UI, 'menu' => $menuForJs, 'kitchen' => $kitchen];
+$app = ['tableNo' => $tableNo, 'ui' => $UI, 'menu' => $menuForJs, 'kitchen' => $kitchen, 'theme' => $THEME,
+        'promos' => array_map(fn($p) => ['id' => $p['id'], 'title' => $p['title'], 'message' => $p['message'], 'endAt' => $p['endAt']], $PROMOS)];
 
 function card($item) {
+    global $DISC;
     $img = itemImage($item['id']);
     $id = (int)$item['id'];
+    $off = $DISC[$id] ?? 0;
     ob_start(); ?>
     <div class="item-card" onclick="confirmOrder(<?php echo $id; ?>)" style="position: relative;">
         <?php if ((int)$item['featured'] === 1): ?><span class="featured-badge" data-i18n="recommended">おすすめ</span><?php endif; ?>
@@ -83,9 +94,14 @@ function card($item) {
             <img src="<?php echo htmlspecialchars($img); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" class="item-image" loading="lazy">
         <?php endif; ?>
         <div class="item-info">
+            <?php if ($off): ?><span class="promo-badge"><span data-i18n="limited">期間限定</span> <span data-off="<?php echo $off; ?>"><?php echo $off; ?>%OFF</span></span><?php endif; ?>
             <span class="item-name" data-item-name="<?php echo $id; ?>"><?php echo htmlspecialchars($item['name']); ?></span>
             <span class="item-name-ja" data-item-ja="<?php echo $id; ?>"><?php echo htmlspecialchars($item['name']); ?></span>
-            <span class="item-price">¥<?php echo number_format($item['price']); ?></span>
+            <?php if ($off): ?>
+                <span class="item-price"><s class="price-was">¥<?php echo number_format($item['price']); ?></s> ¥<?php echo number_format(promo_price((int)$item['price'], $off)); ?></span>
+            <?php else: ?>
+                <span class="item-price">¥<?php echo number_format($item['price']); ?></span>
+            <?php endif; ?>
         </div>
     </div>
     <?php return ob_get_clean();
@@ -97,9 +113,16 @@ function card($item) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>スマートオーダー - Table <?php echo $tableNo; ?></title>
+    <link rel="icon" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
     <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
 </head>
-<body>
+<body class="theme-<?php echo htmlspecialchars($THEME); ?>">
+
+<?php if ($THEME === 'christmas'): ?>
+<!-- クリスマスの雪（飾りだけ。操作の邪魔をしない） -->
+<div class="snow" aria-hidden="true"><?php for ($i = 0; $i < 14; $i++) echo '<span>❄</span>'; ?></div>
+<?php endif; ?>
 
 <!-- Toast Notification -->
 <div id="toast" class="toast" style="display:none;"></div>
@@ -107,9 +130,12 @@ function card($item) {
 <div class="container">
     <!-- Top bar -->
     <div class="top-bar">
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <span style="font-size: 0.75em; letter-spacing: 0.15em; color: #f5bd41; font-weight: 900;">SMART ORDER</span>
-            <span style="font-size: 2em; font-weight: 900; letter-spacing: 0.05em;">TABLE <?php echo $tableNo; ?></span>
+        <div class="brand">
+            <span class="logo-wrap"><img src="images/logo.png" alt="SmartOrder" class="logo"></span>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <span style="font-size: 0.75em; letter-spacing: 0.15em; color: #f5bd41; font-weight: 900;">SMART ORDER</span>
+                <span style="font-size: 2em; font-weight: 900; letter-spacing: 0.05em;">TABLE <?php echo $tableNo; ?></span>
+            </div>
         </div>
         <div class="top-actions">
             <label class="lang-select" title="Language">
@@ -124,6 +150,7 @@ function card($item) {
                     <option value="th">ไทย</option>
                     <option value="es">Español</option>
                     <option value="fr">Français</option>
+                    <option value="my">မြန်မာ</option>
                 </select>
             </label>
             <a href="management.php" class="admin-link" data-i18n="admin">管理画面</a>
@@ -134,6 +161,18 @@ function card($item) {
     <div id="busyBanner" class="busy-banner" style="<?php echo $kitchen['busy'] ? '' : 'display:none;'; ?>">
         ⏳ <span id="busyText"><?php echo htmlspecialchars(str_replace('{min}', (string)$kitchen['waitMinutes'], $UI['busy_msg'])); ?></span>
     </div>
+
+    <!-- キャンペーンのお知らせ -->
+    <?php foreach ($PROMOS as $p): ?>
+    <div class="promo-banner promo-<?php echo htmlspecialchars($p['theme']); ?>">
+        <span class="promo-icon"><?php echo $THEME_ICON[$p['theme']] ?? '🎉'; ?></span>
+        <div class="promo-text">
+            <div class="promo-title" data-promo-title="<?php echo (int)$p['id']; ?>"><?php echo htmlspecialchars($p['title']); ?></div>
+            <?php if ($p['message'] !== ''): ?><div class="promo-msg" data-promo-msg="<?php echo (int)$p['id']; ?>"><?php echo htmlspecialchars($p['message']); ?></div><?php endif; ?>
+            <div class="promo-until">⏰ <span data-until="<?php echo htmlspecialchars(date('n/j H:i', strtotime($p['endAt']))); ?>"><?php echo htmlspecialchars(str_replace('{date}', date('n/j H:i', strtotime($p['endAt'])), $UI['promo_until'])); ?></span></div>
+        </div>
+    </div>
+    <?php endforeach; ?>
 
     <?php if ($timeKey): ?>
     <div class="time-message">

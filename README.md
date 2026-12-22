@@ -1,6 +1,8 @@
 **English** | [日本語](README.ja.md)
 
-# 🍔 SmartOrder: AI-Powered Table Ordering System
+<img src="images/logo.png" width="96" alt="SmartOrder logo">
+
+# SmartOrder: AI-Powered Table Ordering System
 
 A mobile table-ordering system for restaurants. Customers scan a QR code at their table, then browse the menu, chat with an AI assistant in their own language, check allergens and call staff, all from their phone. Staff see orders and calls appear live on an admin dashboard.
 
@@ -25,9 +27,10 @@ A mobile table-ordering system for restaurants. Customers scan a QR code at thei
 |---|---|
 | 📱 **QR ordering per table** | Each table has its own QR code (`index.php?tableNo=N`). Orders are grouped per table until checkout. |
 | 🤖 **AI ordering assistant** | Chat in any language: *"Can I have a cheeseburger and a coke?"* The AI matches the request to real menu items, adds them to the cart, and shows a confirmation card. The customer taps once to place the order. |
-| 🌐 **Automatic menu translation** | The menu switches to the phone's language, or the language the customer writes in. Each translation is generated once by AI and then cached. |
+| 🌐 **Automatic menu translation** | 10 languages including Myanmar (မြန်မာ), plus any language the customer writes in. The menu follows the phone's language, or the language the customer chats in. Each translation is generated once by AI and then cached. |
 | ⚠️ **Allergen information** | Every item shows its ingredients and allergens. The AI answers allergy questions **only from this data**, never says something is "100% safe", and calls staff for serious allergies. |
 | 🔔 **Staff call button** | Call staff, ask for water, or request the bill with one tap. |
+| 🎉 **Seasonal campaigns** | Limited-time banners, 期間限定 badges and sale prices (e.g. ~~¥390~~ ¥331). A subtle Christmas or New Year theme appears automatically while a themed campaign runs. |
 | ⏳ **Busy-kitchen notice** | When more than N items were ordered in the last 15 minutes, customers see a polite wait estimate, and the AI apologises and suggests quick items. |
 
 ### For staff (admin dashboard)
@@ -35,10 +38,13 @@ A mobile table-ordering system for restaurants. Customers scan a QR code at thei
 |---|---|
 | 🔴 **Live notifications** | Staff calls and new orders appear within seconds, with an optional sound and a tab-title badge. |
 | 🧾 **Order management** | Sort orders, view details, mark tables as paid. |
+| 🎉 **Campaign manager** | Create, schedule, pause and delete campaigns: period, discount %, target items and seasonal theme. One-click Christmas and New Year presets. Sale prices are always decided on the server. |
 | 🍔 **Menu editor** | Add or edit items, prices, photos, categories, ingredients and allergens, with no SQL needed. |
 | ⭐ **Recommended items**, 📱 **QR code generator**, 🤖 **AI settings** (API key, connection test, busy threshold) | |
 
 <img src="docs/screenshots/admin.png" width="820" alt="Admin dashboard with live notifications">
+
+<img src="docs/screenshots/campaigns.png" width="820" alt="Campaign manager with Christmas and New Year campaigns">
 
 ---
 
@@ -115,6 +121,7 @@ call.php               Staff call endpoint
 notifications.php      Live feed for the admin dashboard
 management.php         Admin: orders + live notifications
 menu_management.php    Admin: menu, photos, ingredients, allergens
+promotions.php         Admin: seasonal campaigns (discounts, banners, themes)
 featured_management.php, qr_generator.php, ai_settings.php, order.php, checkout.php, reset_db.php
 pdo.php                SQLite connection + automatic migrations + settings helpers
 ui_strings.php         Japanese UI text (the source for AI translation)

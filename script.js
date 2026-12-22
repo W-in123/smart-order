@@ -75,6 +75,19 @@ function applyTranslation() {
     document.querySelectorAll('[data-chip]').forEach(el => { el.textContent = T(el.dataset.chip); });
     document.querySelectorAll('[data-item-name]').forEach(el => { el.textContent = itemName(el.dataset.itemName); });
     document.querySelectorAll('[data-item-ja]').forEach(el => { el.style.display = TR ? 'block' : 'none'; });
+    // キャンペーンの文言
+    document.querySelectorAll('[data-off]').forEach(el => { el.textContent = T('off', { p: el.dataset.off }); });
+    document.querySelectorAll('[data-until]').forEach(el => { el.textContent = T('promo_until', { date: el.dataset.until }); });
+    document.querySelectorAll('[data-promo-title]').forEach(el => {
+        const p = TR && TR.promos && TR.promos[el.dataset.promoTitle];
+        if (!el.dataset.ja) el.dataset.ja = el.textContent;
+        el.textContent = (p && p.title) || el.dataset.ja;
+    });
+    document.querySelectorAll('[data-promo-msg]').forEach(el => {
+        const p = TR && TR.promos && TR.promos[el.dataset.promoMsg];
+        if (!el.dataset.ja) el.dataset.ja = el.textContent;
+        el.textContent = (p && p.message) || el.dataset.ja;
+    });
     document.querySelectorAll('[data-cat-name]').forEach(el => {
         const id = el.dataset.catName;
         el.textContent = (TR && TR.categories && TR.categories[id]) || el.dataset.catJa || el.textContent;

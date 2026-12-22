@@ -16,6 +16,7 @@ $source = [
     'categories' => array_map(fn($id, $name) => ['id' => $id, 'name' => $name], array_keys($menu['categories']), $menu['categories']),
     'items'      => array_map(fn($i) => ['id' => $i['id'], 'name' => $i['name'], 'ingredients' => $i['ingredients'], 'allergens' => $i['allergens']], $menu['items']),
     'ui'         => array_map(fn($k, $v) => ['key' => $k, 'text' => $v], array_keys($ui), $ui),
+    'promos'     => array_map(fn($p) => ['id' => $p['id'], 'title' => $p['title'], 'message' => $p['message']], active_promotions($pdo)),
 ];
 $cacheKey = $lang . ':' . md5(json_encode($source, JSON_UNESCAPED_UNICODE));
 
@@ -49,8 +50,10 @@ $schema = [
             'ingredients' => ['type' => 'STRING'], 'allergens' => ['type' => 'STRING']], 'required' => ['id', 'name', 'ingredients', 'allergens']]],
         'ui' => ['type' => 'ARRAY', 'items' => ['type' => 'OBJECT', 'properties' => [
             'key' => ['type' => 'STRING'], 'text' => ['type' => 'STRING']], 'required' => ['key', 'text']]],
+        'promos' => ['type' => 'ARRAY', 'items' => ['type' => 'OBJECT', 'properties' => [
+            'id' => ['type' => 'INTEGER'], 'title' => ['type' => 'STRING'], 'message' => ['type' => 'STRING']], 'required' => ['id', 'title', 'message']]],
     ],
-    'required' => ['languageName', 'categories', 'items', 'ui'],
+    'required' => ['languageName', 'categories', 'items', 'ui', 'promos'],
 ];
 
 try {
@@ -60,7 +63,7 @@ try {
 }
 
 // 形を整える（id/key → 訳）。抜けがあれば日本語のまま
-$result = ['languageName' => (string)($res['languageName'] ?? $lang), 'categories' => [], 'items' => [], 'ui' => []];
+$result = ['languageName' => (string)($res['languageName'] ?? $lang), 'categories' => [], 'items' => [], 'ui' => [], 'promos' => new stdClass()];
 foreach ($res['categories'] ?? [] as $c) if (isset($menu['categories'][(int)($c['id'] ?? 0)])) $result['categories'][(int)$c['id']] = (string)$c['name'];
 $known = array_column($menu['items'], null, 'id');
 foreach ($res['items'] ?? [] as $i) {
@@ -69,6 +72,10 @@ foreach ($res['items'] ?? [] as $i) {
     $result['items'][$id] = ['name' => (string)$i['name'], 'ingredients' => (string)($i['ingredients'] ?? ''), 'allergens' => (string)($i['allergens'] ?? '')];
 }
 foreach ($res['ui'] ?? [] as $u) if (isset($ui[$u['key'] ?? ''])) $result['ui'][$u['key']] = (string)$u['text'];
+$promoIds = array_column($source['promos'], 'id');
+foreach ($res['promos'] ?? [] as $p) {
+    if (in_array((int)($p['id'] ?? 0), $promoIds, true)) $result['promos']->{(int)$p['id']} = ['title' => (string)$p['title'], 'message' => (string)($p['message'] ?? '')];
+}
 
 $stmt = $pdo->prepare("INSERT OR REPLACE INTO sTranslation (cacheKey, json, createdAt) VALUES (:k, :j, :now)");
 $stmt->execute([':k' => $cacheKey, ':j' => json_encode($result, JSON_UNESCAPED_UNICODE), ':now' => date('Y-m-d H:i:s')]);

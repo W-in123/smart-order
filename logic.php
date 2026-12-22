@@ -35,7 +35,9 @@ try {
     if (!$item) {
         throw new Exception('商品が見つかりません');
     }
-    $price    = (int)$item['price'];
+    // キャンペーン中なら値引き後の価格（価格は必ずサーバー側で決める）
+    $discounts = item_discounts($pdo);
+    $price    = promo_price((int)$item['price'], $discounts[$itemId] ?? 0);
     $subtotal = $price * $amount;
 
     // このテーブルの「食事中」の注文があればそれに追加、なければ新しく作る
