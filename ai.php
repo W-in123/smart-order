@@ -236,12 +236,24 @@ foreach ($actions as $i => $act) {
     if ($act['type'] !== 'add_to_cart' || empty($act['set'])) continue;
     foreach (['drink', 'side'] as $role) {
         if (isset($setInfo[$role][$act[$role]])) continue; // セットの中で正しく指定済み
+        $found = false;
         foreach ($actions as $j => $other) {
             if ($j !== $i && $other['type'] === 'add_to_cart' && empty($other['set']) && isset($setInfo[$role][$other['itemId']])) {
                 $actions[$i][$role] = $other['itemId'];
                 unset($actions[$j]);
+                $found = true;
                 break;
             }
+        }
+        // それでも無ければ、AIの返事（日本語の商品名が入る）とお客様の文から、名前が出てくる選択肢を探す
+        if (!$found) {
+            $text = (string)($res['reply'] ?? '') . "\n" . $lastUser;
+            $best = null; $bestPos = PHP_INT_MAX;
+            foreach ($setInfo[$role] as $cid => $cname) {
+                $pos = mb_strpos($text, $cname);
+                if ($pos !== false && $pos < $bestPos) { $best = $cid; $bestPos = $pos; }
+            }
+            if ($best !== null) $actions[$i][$role] = $best;
         }
     }
     if (!isset($setInfo['side'][$actions[$i]['side']])) $actions[$i]['side'] = (int)array_key_first($setInfo['side']);
